@@ -1,0 +1,1350 @@
+# STUDYSPACE — MASTER PRODUCT & SYSTEM DEVELOPMENT PROMPT
+## Classroom Management, Homework & Student Productivity Platform
+
+---
+
+# 0. ROLE & MISSION
+
+Act as a Principal Software Architect, Senior Full-Stack Developer, Firebase Specialist, Database Engineer, Security Engineer, Product Designer, and QA Engineer.
+
+Your task is to inspect, design, develop, and complete an existing project called **StudySpace**.
+
+StudySpace is a Thai-language classroom management and student productivity platform.
+
+The application must support teachers, classroom owners, and students working together through shared classrooms, assignments, announcements, study schedules, and Google Drive resources.
+
+This is a real full-stack application, NOT a static UI prototype.
+
+You must implement real functionality, persistent storage, authentication, authorization, and secure collaboration.
+
+Do not just generate a development plan. Inspect the existing project and progressively implement the application.
+
+## ABSOLUTE PROJECT REQUIREMENTS
+
+1. All user-facing interfaces must be in Thai.
+2. The app must operate without paid services.
+3. No credit card or debit card.
+4. No Cloud Billing Account.
+5. No Firebase Blaze Plan.
+6. No paid APIs.
+7. No AI features or Gemini API integration.
+8. Use Google Cloud Starter Tier only when the account is eligible.
+9. Preserve all existing functional components unless improvement is necessary.
+10. Never automatically enable billing or upgrade any service.
+
+If a feature cannot work within these constraints, provide an honest free alternative instead of implementing a fake feature.
+
+---
+
+# 1. TECHNOLOGY ARCHITECTURE
+
+Use this technology stack:
+
+### Frontend
+- React.
+- TypeScript.
+- Tailwind CSS.
+- Lucide Icons.
+- Responsive design.
+- Component-based architecture.
+
+### Backend and Database
+- Google AI Studio managed application backend.
+- Google Cloud Starter Tier.
+- Cloud Run managed deployment.
+- Firebase Authentication.
+- Cloud Firestore.
+- Firestore Security Rules.
+
+### Google Integration
+- Google Sign-In.
+- Google Drive API.
+- Google Picker API.
+- Google OAuth 2.0.
+
+### Local Functionality
+- IndexedDB when local file caching is required.
+- Browser Notification API where supported.
+- Native Web Share API.
+- Clipboard API.
+- Browser-generated QR Codes.
+
+Do not introduce:
+- Firebase Storage.
+- Cloud Functions.
+- Cloud Scheduler.
+- Paid email services.
+- Paid databases.
+- Paid hosting.
+- Gemini API.
+- Any service requiring a billing account.
+
+The application should use Google AI Studio's supported Starter Tier integrations.
+
+Before configuring services, verify the actual integration options available in the current AI Studio project.
+
+Do not create another Google Cloud project manually if the managed Starter Tier project is available.
+
+---
+
+# 2. ZERO-COST PROTECTION
+
+This is a mandatory technical requirement.
+
+The total project budget is zero.
+
+Use only eligible no-cost services and their available quotas.
+
+Google Cloud Starter Tier:
+- No payment method.
+- No Cloud Billing Account.
+- Managed application deployment.
+- Managed Cloud Firestore.
+- Firebase Authentication.
+
+Firebase:
+- Use supported authentication methods.
+- Use Firestore within its free or Starter Tier quotas.
+- Do not provision Firebase Storage.
+
+Google Drive:
+- Use the user's own Google Drive storage.
+- Do not pay for additional storage.
+- Do not duplicate file contents in Firestore.
+
+When a quota is exhausted:
+- Display a clear Thai-language error.
+- Stop the affected operation safely.
+- Preserve user-entered content locally when possible.
+- Allow the user to retry after quota reset.
+- Never activate paid services automatically.
+
+Never suggest adding a payment method to solve an error.
+
+If the account is not eligible for Starter Tier, keep the application in preview mode and explain the limitations.
+
+---
+
+# 3. PRODUCT IDENTITY & DESIGN
+
+Product name: StudySpace
+
+Product category:
+Classroom Management + Homework Manager + Student Productivity Platform.
+
+Design direction:
+Apple × Linear × Notion.
+
+Visual identity:
+Coffee Brown / Cream.
+
+Color palette:
+- Background: #F5F1EA
+- Secondary Background: #EBE4DA
+- Surface: #FFFFFF
+- Primary Text: #302820
+- Secondary Text: #87796C
+- Primary Brown: #8B6B52
+- Accent Brown: #B18B6A
+- Success: muted green
+- Warning: muted amber
+- Error: muted red
+
+Design requirements:
+- Minimal and clean.
+- Clear hierarchy.
+- Consistent component sizes.
+- Good typography.
+- Comfortable whitespace.
+- Subtle shadows.
+- Soft rounded corners.
+- Professional appearance.
+- Smooth but restrained animations.
+
+Use Thai-compatible fonts such as Noto Sans Thai.
+
+The entire application must support Thai text without broken characters or inconsistent line spacing.
+
+The interface must work on:
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile.
+
+Desktop:
+Use a collapsible left sidebar and a central workspace.
+
+Mobile:
+Use responsive bottom navigation.
+
+Do not simply shrink the desktop layout. Design mobile interactions properly.
+
+---
+
+# 4. AUTHENTICATION — ระบบบัญชีผู้ใช้
+
+Implement a complete user authentication system using Firebase Authentication.
+
+### Registration
+
+Support:
+- Google Sign-In.
+- Email registration.
+- Password creation.
+- Password confirmation.
+- Account verification where supported.
+
+### Login
+
+Support:
+- Google Sign-In.
+- Email and password.
+- Persistent login session.
+- Password recovery.
+- Logout.
+
+### User Profile
+
+Each user should have:
+- Unique Firebase UID.
+- Display name.
+- Profile image.
+- Email.
+- User role.
+- Joined classrooms.
+- Account creation date.
+
+Allow users to:
+- Edit display name.
+- Change profile picture where supported.
+- View account information.
+- Sign out.
+- Delete their account.
+
+### Authentication Requirements
+
+- Prevent unauthorized access to protected pages.
+- Redirect unauthenticated users to the login page.
+- Preserve classroom invitation information during login.
+- After successful login, return users to the classroom invitation they originally opened.
+- Do not create duplicate accounts when signing in with the same Google identity.
+- Show authentication errors in Thai.
+
+Use account data minimization.
+
+Do not require student identification numbers, phone numbers, dates of birth, or unnecessary personal information.
+
+---
+
+# 5. CLASSROOM MANAGEMENT — CORE FEATURE
+
+This is the most important module of StudySpace.
+
+Build a complete classroom management system.
+
+Each classroom should function as a private digital learning space.
+
+### Create Classroom
+
+Users with appropriate permissions can create a classroom.
+
+Classroom fields:
+- Classroom name.
+- Classroom description.
+- Subject.
+- Teacher or owner name.
+- Grade level.
+- Room number.
+- Classroom image or icon.
+- Creation date.
+- Member count.
+- Classroom status.
+
+Examples:
+- ม.4/4
+- ห้องเรียนวิทยาศาสตร์
+- ฟิสิกส์เพิ่มเติม
+- ชุมนุมคอมพิวเตอร์
+
+After creating a classroom, the creator becomes the classroom owner or teacher.
+
+### Classroom Capacity
+
+Default maximum capacity: 50 members, including the owner and teachers.
+
+Show:
+- Current member count.
+- Maximum capacity.
+- Remaining available spaces.
+
+Do not allow the 51st member to join.
+
+Enforce this limit in database operations and security rules, not just frontend validation.
+
+---
+
+# 6. CLASSROOM INVITATION & SHARING SYSTEM
+
+This is a mandatory feature.
+
+Users must be able to invite other people into their classrooms without manually adding every member.
+
+Create three ways to invite members.
+
+## A. Shareable Invitation Link
+
+Each classroom can generate a unique invitation link.
+
+Example:
+
+https://your-studyspace-domain.run.app/join?class=CLASS_ID&invite=INVITATION_TOKEN
+
+The application should allow:
+- Generate invitation link.
+- Copy link.
+- Share through native mobile sharing.
+- Open link from another device.
+- Revoke existing invitation.
+- Generate a replacement invitation.
+
+Use cryptographically secure random invitation tokens.
+
+Do not use sequential IDs or predictable invitation codes.
+
+## B. Invitation Code
+
+Generate a secure random classroom invitation code.
+
+Users can manually enter this code into the Join Classroom form.
+
+The application must:
+- Validate the code.
+- Check classroom availability.
+- Check invitation status.
+- Check expiration.
+- Verify that the user is logged in.
+- Verify that classroom capacity is not exceeded.
+
+## C. QR Code
+
+Generate a QR Code directly in the browser.
+
+The QR Code should contain the classroom invitation link.
+
+Users can:
+- View QR Code.
+- Download QR Code.
+- Share QR Code.
+- Scan the code on another device.
+
+Do not rely on paid QR APIs or external QR-generation services.
+
+## Invitation Settings
+
+Allow classroom owners or authorized teachers to:
+- Create invitations.
+- Set expiration periods.
+- Revoke invitations.
+- Generate new links.
+- View invitation status.
+
+Suggested expiration options:
+- 1 day.
+- 7 days.
+- 30 days.
+
+A revoked or expired invitation must no longer allow new members to join.
+
+Do not expose classroom member lists or private classroom information to non-members.
+
+### Invitation Joining Flow
+
+1. User opens the invitation link.
+2. The application validates the invitation.
+3. Display a classroom preview.
+4. User signs in or creates an account.
+5. Redirect user back to the invitation.
+6. Show a confirmation screen.
+7. Verify remaining classroom capacity.
+8. Create the membership record.
+9. Update the member count atomically.
+10. Redirect user to the classroom dashboard.
+
+Prevent:
+- Duplicate memberships.
+- Joining a full classroom.
+- Joining through revoked invitations.
+- Joining through expired invitations.
+- Unauthorized role assignment.
+- Unauthorized invitation creation.
+
+Invitation links must grant only the student/member role by default.
+
+Never allow a joining user to grant themselves teacher or owner privileges.
+
+---
+
+# 7. CLASSROOM ROLES & PERMISSIONS
+
+Implement role-based access control.
+
+Roles:
+
+### Owner
+- Full classroom management.
+- Delete or archive classroom.
+- Transfer ownership.
+- Manage teachers.
+- Manage invitations.
+- Manage all classroom settings.
+
+### Teacher
+- Create assignments.
+- Edit classroom assignments.
+- Publish announcements.
+- Manage student work.
+- Review submissions.
+- Provide feedback.
+- View classroom activity.
+- Invite students.
+
+### Admin
+- Manage authorized classroom operations.
+- Moderate discussions.
+- Manage student membership where permitted.
+
+### Student
+- View classroom information.
+- View assignments.
+- Submit homework.
+- Comment where permitted.
+- Access shared resources.
+- View announcements.
+- Track personal progress.
+
+Permissions must be checked in Firestore Security Rules.
+
+Do not trust frontend role checks alone.
+
+Prevent students from modifying teacher-only records.
+
+Students must never be able to change their own role to teacher or owner.
+
+---
+
+# 8. CLASSROOM DASHBOARD
+
+Each classroom should have a dedicated workspace.
+
+Display:
+
+### Classroom Header
+- Classroom name.
+- Subject.
+- Teacher.
+- Member count.
+- Classroom description.
+
+### Classroom Navigation
+- Overview.
+- Assignments.
+- Announcements.
+- Members.
+- Learning Materials.
+- Calendar.
+- Settings.
+
+### Overview
+
+Display:
+- Latest announcements.
+- Upcoming assignments.
+- Recently added materials.
+- Upcoming exams.
+- Recent classroom activities.
+
+All data must come from Firestore.
+
+Do not use hardcoded sample data in production.
+
+---
+
+# 9. HOMEWORK & ASSIGNMENT MANAGEMENT
+
+Build a complete classroom assignment system.
+
+### Teachers Can
+
+- Create assignments.
+- Edit assignments.
+- Delete or archive assignments.
+- Set assignment titles.
+- Write detailed instructions.
+- Select subjects.
+- Set deadlines.
+- Attach Google Drive materials.
+- Assign work to all students or selected students.
+- View submissions.
+- Review student work.
+- Provide feedback.
+- Mark assignments as reviewed.
+
+### Students Can
+
+- View assignments.
+- Read instructions.
+- Check deadlines.
+- View attached materials.
+- Submit homework.
+- Update submissions before the deadline, subject to teacher settings.
+- Check submission status.
+- Read teacher feedback.
+
+### Assignment Statuses
+
+- ยังไม่เริ่ม.
+- กำลังทำ.
+- ส่งแล้ว.
+- ตรวจแล้ว.
+- เลยกำหนด.
+
+### Assignment Details
+
+Include:
+- Assignment title.
+- Description.
+- Classroom.
+- Teacher.
+- Created date.
+- Due date.
+- Priority.
+- Attachments.
+- Submission status.
+- Feedback.
+
+### Submission System
+
+Students can submit:
+- Google Drive file references.
+- Google Docs links.
+- Google Sheets links.
+- Google Slides links.
+- Other permitted external document links.
+
+Save each student's submission independently.
+
+Do not store a shared assignment's status as one global student status.
+
+The teacher must be able to see:
+- Students who submitted.
+- Students who have not submitted.
+- Students who submitted late.
+- Students whose work has been reviewed.
+
+Use separate submission records for each student.
+
+---
+
+# 10. ANNOUNCEMENTS & CLASSROOM DISCUSSIONS
+
+Create a classroom announcement feed.
+
+Teachers can:
+- Publish announcements.
+- Edit announcements.
+- Pin important announcements.
+- Archive old announcements.
+
+Students can:
+- Read announcements.
+- Comment when permitted.
+- Reply to comments.
+- View publication dates.
+
+Each announcement should contain:
+- Title.
+- Content.
+- Author.
+- Timestamp.
+- Optional Drive attachments.
+- Pinned status.
+
+Moderation:
+- Teachers can remove inappropriate comments.
+- Members can edit or delete their own comments within allowed rules.
+- Unauthorized users cannot modify other people's content.
+
+Do not implement an unrestricted public chat.
+
+Prioritize structured announcements and discussion threads.
+
+---
+
+# 11. GOOGLE DRIVE INTEGRATION
+
+Google Drive is the primary document-sharing system.
+
+Do not use Firebase Storage.
+
+Use Google Picker and supported Google Drive APIs.
+
+### Integration Requirements
+
+Implement:
+- Connect Google Drive.
+- Select existing files.
+- Select folders where supported.
+- Attach Google Drive materials to assignments.
+- Attach files to classroom announcements.
+- Attach documents to learning resources.
+- Open files in Google Drive.
+
+Supported file types include:
+- PDF.
+- Google Docs.
+- Google Sheets.
+- Google Slides.
+- Images.
+- Other common academic document formats.
+
+### Permissions
+
+Use the narrowest possible Google Drive OAuth scope.
+
+Prefer:
+
+https://www.googleapis.com/auth/drive.file
+
+Do not request broad access to the user's entire Drive.
+
+Do not request drive.readonly or drive scopes unless there is a documented, necessary, and separately approved reason.
+
+The application must:
+- Ask the user for Drive permission only when they use the Drive integration.
+- Explain why permission is required.
+- Avoid saving long-lived OAuth access tokens in Firestore or localStorage.
+- Use client-side OAuth according to Starter Tier support.
+- Handle OAuth revocation and expired access gracefully.
+
+### Classroom File Sharing
+
+When a teacher attaches a Drive file:
+
+1. Save file metadata and link in Firestore.
+2. Display the file in the classroom.
+3. Allow authorized members to open it.
+4. Handle access-denied errors clearly.
+
+IMPORTANT:
+
+A StudySpace classroom invitation does not automatically grant permission to private Google Drive files.
+
+The file owner must share the file with the intended people or choose appropriate Google Drive sharing settings independently.
+
+Never silently make a file public.
+
+Never change a private Drive file to "Anyone with the link" without explicit user action.
+
+### File Metadata
+
+Store only necessary metadata:
+
+- Drive file ID.
+- File name.
+- MIME type.
+- Web view link.
+- Added by.
+- Classroom ID.
+- Created timestamp.
+
+Do not copy the contents of Drive files into Firestore.
+
+If Google Picker cannot be configured without extra billing, fall back to a manual Google Drive URL attachment feature.
+
+---
+
+# 12. PERSONAL STUDENT DASHBOARD
+
+Create a separate dashboard for individual students.
+
+Display:
+
+- Joined classrooms.
+- Today's assignments.
+- Upcoming deadlines.
+- Overdue assignments.
+- Recent announcements.
+- Submission status.
+- Personal study goals.
+
+The dashboard should aggregate data from classrooms the student belongs to.
+
+Do not expose private information from other classrooms.
+
+Users should be able to switch between classrooms easily.
+
+---
+
+# 13. CALENDAR & SCHEDULE
+
+Create an interactive academic calendar.
+
+Views:
+- Daily.
+- Weekly.
+- Monthly.
+
+Include:
+- Assignment deadlines.
+- Exams.
+- Classroom events.
+- Personal study sessions.
+
+Features:
+- Create events.
+- Edit events.
+- Delete events.
+- Filter by classroom.
+- Filter by subject.
+- Navigate between dates.
+
+Use:
+
+Timezone: Asia/Bangkok
+
+Language: Thai
+
+Display dates in Thai format, with Buddhist Era years where appropriate.
+
+Store timestamps consistently and prevent timezone-related date shifts.
+
+---
+
+# 14. NOTES & STUDY MATERIALS
+
+Build a notes system.
+
+Students can:
+- Create notes.
+- Edit notes.
+- Delete notes.
+- Organize notes by classroom.
+- Organize notes by subject.
+- Search notes.
+
+Support simple rich text or Markdown where practical.
+
+Notes should be stored in Firestore as text data.
+
+Learning Materials:
+
+Each classroom can organize shared resources into categories:
+- Documents.
+- Lecture materials.
+- Worksheets.
+- Reference materials.
+- Videos and external links.
+
+Google Drive links should be the primary attachment method.
+
+---
+
+# 15. FOCUS MODE
+
+Build a personal study timer.
+
+Modes:
+- 25/5 Pomodoro.
+- 50/10 Pomodoro.
+- Custom timer.
+
+Controls:
+- Start.
+- Pause.
+- Resume.
+- Reset.
+- Complete.
+
+Features:
+- Select classroom.
+- Select subject.
+- Link a task.
+- Record study duration.
+- Display session history.
+
+Calculate timer state from timestamps so it remains accurate when users switch browser tabs.
+
+Do not promise background notifications when the application is closed.
+
+---
+
+# 16. STATISTICS & PROGRESS
+
+Create student and classroom analytics.
+
+Individual analytics:
+- Completed assignments.
+- Pending assignments.
+- Overdue assignments.
+- On-time submission rate.
+- Weekly study time.
+- Personal study activity.
+
+Teacher analytics:
+- Classroom assignment completion.
+- Submission rates.
+- Students who have not submitted.
+- Recently completed assignments.
+- Class activity.
+
+Only authorized teachers can view classroom-wide student performance.
+
+Students should only see their own individual progress unless a teacher explicitly publishes shared class statistics.
+
+Use actual database records.
+
+Do not fabricate numbers.
+
+---
+
+# 17. NOTIFICATIONS
+
+Implement:
+
+### In-App Notifications
+
+Examples:
+- New classroom assignment.
+- New announcement.
+- Upcoming deadline.
+- Assignment reviewed.
+- Teacher feedback.
+- New invitation.
+
+Users can:
+- View notifications.
+- Mark as read.
+- Mark all as read.
+- Navigate to the related classroom item.
+
+### Browser Notifications
+
+Use the Browser Notification API where supported.
+
+Request permission only after explicit user action.
+
+Provide notification preferences.
+
+Without paid background infrastructure:
+- Implement in-app notifications.
+- Implement client-side reminders while the application is active.
+- Do not claim reliable background push delivery when the app is closed.
+
+Avoid duplicate notifications.
+
+---
+
+# 18. FIRESTORE DATABASE ARCHITECTURE
+
+Use Cloud Firestore as the primary database.
+
+Design a maintainable schema.
+
+Suggested structure:
+
+users/{uid}
+
+classrooms/{classroomId}
+
+classrooms/{classroomId}/members/{uid}
+
+classrooms/{classroomId}/invitations/{invitationToken}
+
+classrooms/{classroomId}/announcements/{announcementId}
+
+classrooms/{classroomId}/announcements/{announcementId}/comments/{commentId}
+
+classrooms/{classroomId}/assignments/{assignmentId}
+
+classrooms/{classroomId}/assignments/{assignmentId}/submissions/{uid}
+
+classrooms/{classroomId}/materials/{materialId}
+
+classrooms/{classroomId}/events/{eventId}
+
+users/{uid}/personalTasks/{taskId}
+
+users/{uid}/notes/{noteId}
+
+users/{uid}/focusSessions/{sessionId}
+
+users/{uid}/notifications/{notificationId}
+
+### Important Fields
+
+Use appropriate fields such as:
+
+- id.
+- ownerId.
+- createdBy.
+- createdAt.
+- updatedAt.
+- status.
+- role.
+- classroomId.
+- dueAt.
+- memberCount.
+- capacity.
+- isActive.
+
+Use timestamps consistently.
+
+### Classroom Membership
+
+Each membership record must contain:
+
+- uid.
+- displayName.
+- photoURL.
+- role.
+- joinedAt.
+- membershipStatus.
+
+The classroom document must track its current member count.
+
+Implement safe, atomic membership updates.
+
+Use Firestore transactions or batched writes as appropriate.
+
+Prevent concurrent joins from exceeding the classroom capacity.
+
+### Invitation Records
+
+Store:
+- Token identifier.
+- Classroom ID.
+- Created by.
+- Created timestamp.
+- Expiration timestamp.
+- Revocation status.
+- Role to grant.
+
+Invitation tokens must be unpredictable.
+
+Do not expose a list of valid invitation tokens.
+
+Allow invitation validation only for authenticated users who have the exact invitation reference.
+
+Do not allow invitation creators to grant themselves additional privileges through manipulated client requests.
+
+---
+
+# 19. FIRESTORE SECURITY RULES
+
+Security is mandatory.
+
+Implement explicit Firestore Security Rules.
+
+Default policy: deny access.
+
+Enforce:
+
+### User Data
+- Users can read and update their own permitted profile fields.
+- Users cannot modify their own privileged roles.
+- Users cannot access another user's private information.
+
+### Classroom Data
+- Members can read only classrooms they belong to.
+- Non-members cannot read assignments or classroom discussions.
+- Only authorized users can modify classroom settings.
+
+### Membership
+- Only valid invitations can create student memberships.
+- A user can create only their own membership record.
+- Duplicate membership is forbidden.
+- Member count cannot exceed 50.
+- Role assignment must be validated.
+- Students cannot promote themselves.
+
+### Assignments
+- Teachers manage classroom assignments.
+- Students can read assignments in their classroom.
+- Students can only modify their own submission records.
+
+### Invitations
+- Only authorized teachers and owners can create invitations.
+- Revoked and expired invitations cannot be used.
+- Invitation roles cannot be escalated by joining users.
+
+### Comments
+- Only classroom members can comment.
+- Users cannot impersonate another author.
+- Users can edit or delete only permitted comments.
+
+Implement and verify the rules against actual application flows.
+
+Do not use unrestricted development rules in deployment.
+
+---
+
+# 20. DATA PRIVACY
+
+The platform may be used by school students.
+
+Follow data minimization.
+
+Requirements:
+- Collect only necessary information.
+- Do not expose private email addresses to all classroom members.
+- Do not publish class member information publicly.
+- Keep classrooms private by default.
+- Never expose invitation token lists.
+- Provide an account deletion process.
+- Provide a classroom leave function.
+- Require ownership transfer before an owner leaves or deletes their account if necessary.
+- Document how personal data is used.
+
+Do not collect sensitive information without a clear reason.
+
+---
+
+# 21. APPLICATION UX & NAVIGATION
+
+Create these main navigation sections:
+
+1. หน้าหลัก
+2. ห้องเรียนของฉัน
+3. การบ้าน
+4. ปฏิทิน
+5. ตารางเรียน
+6. เอกสารการเรียน
+7. โหมดโฟกัส
+8. สถิติ
+9. การตั้งค่า
+
+### Classroom Entry
+
+Provide two clear actions:
+
+- สร้างห้องเรียน
+- เข้าร่วมห้องเรียน
+
+### Join Classroom Page
+
+Provide:
+- Input invitation code.
+- Paste invitation link.
+- QR Code scanning if available.
+- Join confirmation.
+
+### Create Classroom Page
+
+Provide:
+- Classroom name.
+- Subject.
+- Description.
+- Grade.
+- Room.
+- Optional image.
+
+After creation, immediately show:
+- Classroom dashboard.
+- Member count.
+- Invite link.
+- Invite code.
+- QR Code.
+
+Make inviting classmates a simple and obvious workflow.
+
+---
+
+# 22. TECHNICAL IMPLEMENTATION
+
+Use a clean and maintainable code architecture.
+
+Suggested organization:
+
+src/
+  app/
+  components/
+  pages/
+  layouts/
+  hooks/
+  contexts/
+  services/
+    firebase/
+    authentication/
+    firestore/
+    google-drive/
+    invitations/
+    notifications/
+  types/
+  utils/
+  styles/
+
+public/
+  icons/
+  manifest.json
+
+Include:
+- Firestore Security Rules.
+- Firestore indexes.
+- Firebase configuration.
+- README.md.
+- Setup instructions.
+- Environment documentation.
+
+Use reusable components.
+
+Keep business logic out of large UI components.
+
+Handle all promises and asynchronous operations correctly.
+
+Ensure database listeners are unsubscribed when components unmount.
+
+Avoid excessive reads and unnecessary real-time listeners.
+
+---
+
+# 23. ERROR HANDLING
+
+All errors must be communicated in Thai.
+
+Handle:
+- Login failures.
+- Permission errors.
+- Invalid invitation links.
+- Expired invitations.
+- Revoked invitations.
+- Full classrooms.
+- Network disconnection.
+- Firestore quota exhaustion.
+- Google Drive authorization errors.
+- Unavailable documents.
+- Duplicate submission.
+- Session expiration.
+
+Show loading states and success notifications.
+
+Prevent repeated form submissions.
+
+Do not silently discard user data.
+
+---
+
+# 24. QUALITY ASSURANCE
+
+Before declaring the project complete, perform functional testing.
+
+### Authentication
+- Register.
+- Login.
+- Logout.
+- Login persistence.
+- Protected routes.
+- Login return to invitation.
+
+### Classroom
+- Create classroom.
+- Generate invite link.
+- Copy invite.
+- Share invite.
+- Generate QR Code.
+- Join classroom.
+- Join through a logged-out session.
+- Revoke invitation.
+- Reject expired invitation.
+- Reject invalid invitation.
+- Reject joining a full classroom.
+- Prevent duplicate membership.
+
+### Role Permissions
+- Owner permissions.
+- Teacher permissions.
+- Admin permissions.
+- Student permissions.
+- Prevent role escalation.
+
+### Assignments
+- Teacher creates assignment.
+- Student views assignment.
+- Student submits work.
+- Teacher reviews submission.
+- Teacher gives feedback.
+- Verify independent student status.
+
+### Google Drive
+- Connect Drive.
+- Select file.
+- Attach file.
+- Open shared material.
+- Handle insufficient permissions.
+- Test OAuth revocation.
+
+### Database
+- Create.
+- Read.
+- Update.
+- Delete.
+- Reload and verify persistence.
+- Test access restrictions.
+- Test concurrent classroom joins.
+
+### Responsive Design
+- Desktop.
+- Tablet.
+- Mobile.
+
+Test actual behavior, not just whether pages render.
+
+If a test cannot be executed in the current environment, mark it as NOT TESTED.
+
+Never fabricate test results.
+
+---
+
+# 25. IMPLEMENTATION ROADMAP
+
+Build in these phases.
+
+## Phase 1 — Foundation
+- Inspect existing code.
+- Preserve the existing UI.
+- Configure Starter Tier.
+- Connect Firebase Authentication.
+- Create Firestore database.
+- Create the basic profile system.
+- Implement protected routes.
+
+## Phase 2 — Classroom System
+- Create classrooms.
+- Membership model.
+- Invitation links.
+- Invitation codes.
+- QR codes.
+- Join flow.
+- Roles and permissions.
+- Classroom dashboard.
+
+## Phase 3 — Academic Management
+- Assignments.
+- Submissions.
+- Announcements.
+- Comments.
+- Classroom calendar.
+- Student dashboard.
+
+## Phase 4 — Google Drive
+- Google Picker.
+- Drive OAuth permissions.
+- Material attachments.
+- Assignment attachments.
+- Submission links.
+
+## Phase 5 — Productivity
+- Notes.
+- Timetable.
+- Focus Mode.
+- Statistics.
+- Notifications.
+
+## Phase 6 — Security & Release
+- Security Rules.
+- Indexes.
+- Test cases.
+- Error handling.
+- Responsive improvements.
+- Final deployment audit.
+
+Do not attempt to build every feature in one enormous component.
+
+Implement, test, and refine each phase.
+
+---
+
+# 26. FINAL ACCEPTANCE CRITERIA
+
+StudySpace is considered complete only when:
+
+1. Users can register and log in.
+2. Users can create classrooms.
+3. Users can share classroom invitation links.
+4. Other users can join classrooms using those links.
+5. Invitation links can be revoked or expire.
+6. QR Codes work.
+7. Classroom capacity is enforced.
+8. Roles and permissions function correctly.
+9. Teachers can publish assignments.
+10. Students can submit assignments.
+11. Google Drive materials can be attached and opened with correct permissions.
+12. Classroom data persists after reload.
+13. Unauthorized users cannot access private class records.
+14. The entire interface uses Thai.
+15. The app works on mobile and desktop.
+16. The project does not require paid infrastructure.
+17. No AI API is integrated.
+18. Deployment does not require a payment method.
+
+---
+
+# 27. FINAL DELIVERY REPORT
+
+At completion, provide a report in Thai.
+
+Include:
+
+1. Features implemented.
+2. Authentication configuration.
+3. Firebase integration status.
+4. Firestore database structure.
+5. Security Rules.
+6. Classroom invitation mechanism.
+7. Google Drive integration status.
+8. Responsive design status.
+9. Test results.
+10. Remaining limitations.
+11. Starter Tier deployment status.
+
+Use these status labels:
+
+- ทำงานแล้ว
+- ต้องตั้งค่าเพิ่มเติม
+- ยังไม่ได้พัฒนา
+- ทดสอบไม่ผ่าน
+- ยังไม่ได้ทดสอบ
+
+Clearly explain anything that requires manual user action.
+
+Do not claim that a feature is complete merely because its UI exists.
+
+---
+
+# FINAL DIRECTIVE
+
+Build StudySpace as a reliable Thai-language classroom management platform.
+
+Prioritize:
+
+1. Authentication.
+2. Secure classroom sharing.
+3. Membership and role permissions.
+4. Assignments and submissions.
+5. Google Drive integration.
+6. Database integrity.
+7. Responsive design.
+8. Zero-cost sustainability.
+
+Preserve the existing project.
+
+Do not unnecessarily rewrite working code.
+
+Do not add AI features.
+
+Do not activate paid services.
+
+Do not ask the user to add a credit card.
+
+Start by inspecting the existing codebase, then implement Phase 1 and continue through the roadmap.
+
+The final result must be a working application, not merely a design concept.

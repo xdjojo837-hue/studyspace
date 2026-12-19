@@ -1,0 +1,6 @@
+{
+  "name": "StudySpace",
+  "description": "แพลตฟอร์มจัดการห้องเรียน การบ้าน เอกสารการเรียน และเพิ่มประสิทธิภาพการเรียนภาษาไทย",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

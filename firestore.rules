@@ -1,0 +1,1114 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // === Global Hardened Primitives ===
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwnerUid(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptStr(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidSafeUrl(val, maxLen) {
+      return val is string
+        && val.size() <= maxLen
+        && (val == '' || val.matches('^https://.*') || val.matches('^http://.*') || val.matches('^/src/assets/.*'));
+    }
+
+    function isValidOptSafeUrl(data, key, maxLen) {
+      return !(key in data) || isValidSafeUrl(data[key], maxLen);
+    }
+
+    function isValidAttachments(data) {
+      return !('attachments' in data)
+        || (data.attachments is list
+          && data.attachments.size() <= 5
+          && (data.attachments.size() == 0 || (
+            data.attachments[0] is map
+            && 'name' in data.attachments[0]
+            && 'url' in data.attachments[0]
+            && isValidStr(data.attachments[0].name, 1, 250)
+            && isValidSafeUrl(data.attachments[0].url, 1000)
+          )));
+    }
+
+    // === Classroom Role Lookups ===
+    function memberPath(classroomId, uid) {
+      return /databases/$(database)/documents/classrooms/$(classroomId)/members/$(uid);
+    }
+
+    function classroomPath(classroomId) {
+      return /databases/$(database)/documents/classrooms/$(classroomId);
+    }
+
+    function invitePath(classroomId, token) {
+      return /databases/$(database)/documents/classrooms/$(classroomId)/invitations/$(token);
+    }
+
+    function isClassMember(classroomId) {
+      return isSignedIn() && exists(memberPath(classroomId, request.auth.uid));
+    }
+
+    function getMemberRole(classroomId) {
+      return get(memberPath(classroomId, request.auth.uid)).data.role;
+    }
+
+    function isClassOwner(classroomId) {
+      return isSignedIn()
+        && exists(memberPath(classroomId, request.auth.uid))
+        && getMemberRole(classroomId) == 'owner';
+    }
+
+    function isClassStaff(classroomId) {
+      return isSignedIn()
+        && exists(memberPath(classroomId, request.auth.uid))
+        && (getMemberRole(classroomId) in ['owner', 'teacher', 'admin']);
+    }
+
+    function isClassTeacherOrOwner(classroomId) {
+      return isSignedIn()
+        && exists(memberPath(classroomId, request.auth.uid))
+        && (getMemberRole(classroomId) in ['owner', 'teacher']);
+    }
+
+    function isValidInvitationForJoin(classroomId, token) {
+      return isValidId(token)
+        && exists(invitePath(classroomId, token))
+        && get(invitePath(classroomId, token)).data.classroomId == classroomId
+        && get(invitePath(classroomId, token)).data.status == 'active'
+        && (get(invitePath(classroomId, token)).data.roleToGrant in ['member', 'student'])
+        && get(invitePath(classroomId, token)).data.expiresAt > request.time;
+    }
+
+    // === Entity Validation Blueprints ===
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'defaultRole', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'defaultRole', 'browserNotifications', 'reminderLeadMinutes', 'createdAt', 'updatedAt'])
+        && data.uid == uid
+        && isValidId(data.uid)
+        && isValidStr(data.displayName, 1, 100)
+        && isValidStr(data.email, 3, 200)
+        && isValidOptSafeUrl(data, 'photoURL', 500)
+        && (data.defaultRole in ['student', 'teacher'])
+        && (!('browserNotifications' in data) || data.browserNotifications is bool)
+        && (!('reminderLeadMinutes' in data) || (data.reminderLeadMinutes is number && data.reminderLeadMinutes >= 5 && data.reminderLeadMinutes <= 1440))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserMembership(data, classroomId) {
+      return data.keys().hasAll(['classroomId', 'classroomName', 'role', 'joinedAt'])
+        && data.keys().hasOnly(['classroomId', 'classroomName', 'subject', 'teacherName', 'gradeLevel', 'roomNumber', 'coverImage', 'role', 'joinedAt'])
+        && data.classroomId == classroomId
+        && isValidId(data.classroomId)
+        && isValidStr(data.classroomName, 1, 120)
+        && isValidOptStr(data, 'subject', 100)
+        && isValidOptStr(data, 'teacherName', 100)
+        && isValidOptStr(data, 'gradeLevel', 40)
+        && isValidOptStr(data, 'roomNumber', 40)
+        && isValidOptSafeUrl(data, 'coverImage', 300)
+        && (data.role in ['owner', 'teacher', 'admin', 'member', 'student'])
+        && data.joinedAt is timestamp;
+    }
+
+    function isValidClassroom(data, classroomId) {
+      return data.keys().hasAll(['id', 'name', 'subject', 'teacherName', 'ownerId', 'memberCount', 'capacity', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'name', 'description', 'subject', 'teacherName', 'ownerId', 'gradeLevel', 'roomNumber', 'coverImage', 'memberCount', 'capacity', 'status', 'allowStudentComments', 'allowLateSubmission', 'createdAt', 'updatedAt'])
+        && data.id == classroomId
+        && isValidId(data.id)
+        && isValidStr(data.name, 1, 120)
+        && isValidOptStr(data, 'description', 1000)
+        && isValidStr(data.subject, 1, 100)
+        && isValidStr(data.teacherName, 1, 100)
+        && isValidId(data.ownerId)
+        && isValidOptStr(data, 'gradeLevel', 40)
+        && isValidOptStr(data, 'roomNumber', 40)
+        && isValidOptSafeUrl(data, 'coverImage', 300)
+        && data.memberCount is int && data.memberCount >= 1 && data.memberCount <= 50
+        && data.capacity is int && data.capacity >= 1 && data.capacity <= 50
+        && data.memberCount <= data.capacity
+        && (data.status in ['active', 'archived'])
+        && (!('allowStudentComments' in data) || data.allowStudentComments is bool)
+        && (!('allowLateSubmission' in data) || data.allowLateSubmission is bool)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMember(data, uid) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'membershipStatus', 'joinedAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'role', 'membershipStatus', 'invitationToken', 'joinedAt', 'updatedAt'])
+        && data.uid == uid
+        && isValidId(data.uid)
+        && isValidStr(data.displayName, 1, 100)
+        && isValidOptSafeUrl(data, 'photoURL', 500)
+        && (data.role in ['owner', 'teacher', 'admin', 'member', 'student'])
+        && data.membershipStatus == 'active'
+        && isValidOptStr(data, 'invitationToken', 128)
+        && data.joinedAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInvitation(data, classroomId, token) {
+      return data.keys().hasAll(['token', 'code', 'classroomId', 'classroomName', 'createdBy', 'roleToGrant', 'status', 'expiresAt', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['token', 'code', 'classroomId', 'classroomName', 'subject', 'teacherName', 'gradeLevel', 'roomNumber', 'createdBy', 'roleToGrant', 'status', 'expiresAt', 'createdAt', 'updatedAt'])
+        && data.token == token
+        && isValidId(token) && token.size() >= 16
+        && data.code is string && data.code.size() >= 6 && data.code.size() <= 16 && data.code.matches('^[A-Z0-9]+$')
+        && data.classroomId == classroomId
+        && isValidStr(data.classroomName, 1, 120)
+        && isValidOptStr(data, 'subject', 100)
+        && isValidOptStr(data, 'teacherName', 100)
+        && isValidOptStr(data, 'gradeLevel', 40)
+        && isValidOptStr(data, 'roomNumber', 40)
+        && isValidId(data.createdBy)
+        && (data.roleToGrant in ['member', 'student'])
+        && (data.status in ['active', 'revoked'])
+        && data.expiresAt is timestamp
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInviteCode(data, code) {
+      return data.keys().hasAll(['code', 'classroomId', 'invitationToken', 'classroomName', 'roleToGrant', 'status', 'createdBy', 'expiresAt', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['code', 'classroomId', 'invitationToken', 'classroomName', 'subject', 'teacherName', 'gradeLevel', 'roomNumber', 'roleToGrant', 'status', 'createdBy', 'expiresAt', 'createdAt', 'updatedAt'])
+        && data.code == code
+        && code.size() >= 6 && code.size() <= 16 && code.matches('^[A-Z0-9]+$')
+        && isValidId(data.classroomId)
+        && isValidId(data.invitationToken) && data.invitationToken.size() >= 16
+        && isValidStr(data.classroomName, 1, 120)
+        && isValidOptStr(data, 'subject', 100)
+        && isValidOptStr(data, 'teacherName', 100)
+        && isValidOptStr(data, 'gradeLevel', 40)
+        && isValidOptStr(data, 'roomNumber', 40)
+        && (data.roleToGrant in ['member', 'student'])
+        && (data.status in ['active', 'revoked'])
+        && isValidId(data.createdBy)
+        && data.expiresAt is timestamp
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAnnouncement(data, classroomId, announcementId) {
+      return data.keys().hasAll(['id', 'classroomId', 'title', 'content', 'authorId', 'authorName', 'pinned', 'archived', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'classroomId', 'title', 'content', 'authorId', 'authorName', 'pinned', 'archived', 'attachments', 'createdAt', 'updatedAt'])
+        && data.id == announcementId
+        && data.classroomId == classroomId
+        && isValidStr(data.title, 1, 200)
+        && isValidStr(data.content, 1, 5000)
+        && isValidId(data.authorId)
+        && isValidStr(data.authorName, 1, 100)
+        && data.pinned is bool
+        && data.archived is bool
+        && isValidAttachments(data)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidComment(data, classroomId, announcementId, commentId) {
+      return data.keys().hasAll(['id', 'classroomId', 'announcementId', 'authorId', 'authorName', 'content', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'classroomId', 'announcementId', 'authorId', 'authorName', 'authorRole', 'content', 'replyToId', 'createdAt', 'updatedAt'])
+        && data.id == commentId
+        && data.classroomId == classroomId
+        && data.announcementId == announcementId
+        && isValidId(data.authorId)
+        && isValidStr(data.authorName, 1, 100)
+        && (!('authorRole' in data) || data.authorRole in ['owner', 'teacher', 'admin', 'member', 'student'])
+        && isValidStr(data.content, 1, 2000)
+        && isValidOptStr(data, 'replyToId', 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAssignment(data, classroomId, assignmentId) {
+      return data.keys().hasAll(['id', 'classroomId', 'title', 'subject', 'teacherId', 'teacherName', 'dueAt', 'priority', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'classroomId', 'title', 'description', 'subject', 'teacherId', 'teacherName', 'dueAt', 'priority', 'allowResubmit', 'maxScore', 'targetStudentIds', 'attachments', 'status', 'createdAt', 'updatedAt'])
+        && data.id == assignmentId
+        && data.classroomId == classroomId
+        && isValidStr(data.title, 1, 200)
+        && isValidOptStr(data, 'description', 5000)
+        && isValidStr(data.subject, 1, 100)
+        && isValidId(data.teacherId)
+        && isValidStr(data.teacherName, 1, 100)
+        && data.dueAt is timestamp
+        && (data.priority in ['low', 'medium', 'high'])
+        && (!('allowResubmit' in data) || data.allowResubmit is bool)
+        && (!('maxScore' in data) || (data.maxScore is number && data.maxScore >= 0 && data.maxScore <= 1000))
+        && (!('targetStudentIds' in data) || (data.targetStudentIds is list && data.targetStudentIds.size() <= 50 && (data.targetStudentIds.size() == 0 || data.targetStudentIds[0] is string)))
+        && isValidAttachments(data)
+        && (data.status in ['active', 'archived'])
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSubmission(data, classroomId, assignmentId, uid) {
+      return data.keys().hasAll(['uid', 'classroomId', 'assignmentId', 'studentName', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'classroomId', 'assignmentId', 'studentName', 'status', 'note', 'attachments', 'isLate', 'feedback', 'score', 'reviewedBy', 'submittedAt', 'reviewedAt', 'createdAt', 'updatedAt'])
+        && data.uid == uid
+        && data.classroomId == classroomId
+        && data.assignmentId == assignmentId
+        && isValidStr(data.studentName, 1, 100)
+        && (data.status in ['not_started', 'in_progress', 'submitted', 'reviewed', 'late'])
+        && isValidOptStr(data, 'note', 3000)
+        && isValidAttachments(data)
+        && (!('isLate' in data) || data.isLate is bool)
+        && isValidOptStr(data, 'feedback', 2000)
+        && (!('score' in data) || (data.score is number && data.score >= 0 && data.score <= 1000))
+        && isValidOptStr(data, 'reviewedBy', 128)
+        && (!('submittedAt' in data) || data.submittedAt is timestamp)
+        && (!('reviewedAt' in data) || data.reviewedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMaterial(data, classroomId, materialId) {
+      return data.keys().hasAll(['id', 'classroomId', 'title', 'category', 'webViewLink', 'addedBy', 'addedByName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'classroomId', 'title', 'description', 'category', 'driveFileId', 'fileName', 'mimeType', 'webViewLink', 'addedBy', 'addedByName', 'createdAt', 'updatedAt'])
+        && data.id == materialId
+        && data.classroomId == classroomId
+        && isValidStr(data.title, 1, 200)
+        && isValidOptStr(data, 'description', 1500)
+        && (data.category in ['document', 'lecture', 'worksheet', 'reference', 'video'])
+        && isValidOptStr(data, 'driveFileId', 200)
+        && isValidOptStr(data, 'fileName', 300)
+        && isValidOptStr(data, 'mimeType', 150)
+        && isValidSafeUrl(data.webViewLink, 1000) && data.webViewLink.size() > 0
+        && isValidId(data.addedBy)
+        && isValidStr(data.addedByName, 1, 100)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEvent(data, classroomId, eventId) {
+      return data.keys().hasAll(['id', 'classroomId', 'title', 'type', 'startAt', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'classroomId', 'title', 'description', 'type', 'subject', 'startAt', 'endAt', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.id == eventId
+        && data.classroomId == classroomId
+        && isValidStr(data.title, 1, 200)
+        && isValidOptStr(data, 'description', 2000)
+        && (data.type in ['deadline', 'exam', 'event', 'study'])
+        && isValidOptStr(data, 'subject', 100)
+        && data.startAt is timestamp
+        && (!('endAt' in data) || data.endAt is timestamp)
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPersonalTask(data, uid, taskId) {
+      return data.keys().hasAll(['id', 'uid', 'title', 'completed', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'uid', 'title', 'subject', 'classroomId', 'dueAt', 'completed', 'createdAt', 'updatedAt'])
+        && data.id == taskId
+        && data.uid == uid
+        && isValidStr(data.title, 1, 200)
+        && isValidOptStr(data, 'subject', 100)
+        && isValidOptStr(data, 'classroomId', 128)
+        && (!('dueAt' in data) || data.dueAt is timestamp)
+        && data.completed is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDriveLinks(data) {
+      return !('driveLinks' in data)
+        || (data.driveLinks is list
+          && data.driveLinks.size() <= 10
+          && (data.driveLinks.size() == 0 || (
+            data.driveLinks[0] is map
+            && 'name' in data.driveLinks[0]
+            && 'url' in data.driveLinks[0]
+            && isValidStr(data.driveLinks[0].name, 1, 250)
+            && isValidSafeUrl(data.driveLinks[0].url, 1000)
+          )));
+    }
+
+    function isValidExternalLinks(data) {
+      return !('externalLinks' in data)
+        || (data.externalLinks is list
+          && data.externalLinks.size() <= 10
+          && (data.externalLinks.size() == 0 || (
+            data.externalLinks[0] is map
+            && 'name' in data.externalLinks[0]
+            && 'url' in data.externalLinks[0]
+            && isValidStr(data.externalLinks[0].name, 1, 250)
+            && isValidSafeUrl(data.externalLinks[0].url, 1000)
+          )));
+    }
+
+    function isValidSubject(data, uid, subjectId) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'color', 'icon', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'name', 'color', 'icon', 'description', 'createdAt', 'updatedAt'])
+        && data.id == subjectId
+        && data.ownerId == uid
+        && isValidStr(data.name, 1, 100)
+        && data.color is string && data.color.size() == 7 && data.color.matches('^#[0-9a-fA-F]{6}$')
+        && isValidStr(data.icon, 1, 40)
+        && isValidOptStr(data, 'description', 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidHomeworkTask(data, uid, taskId) {
+      return data.keys().hasAll(['id', 'ownerId', 'title', 'category', 'priority', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'title', 'description', 'subjectId', 'subjectName', 'category', 'dueAt', 'dueTime', 'priority', 'status', 'estimatedMinutes', 'notes', 'driveLinks', 'subtasks', 'completedAt', 'sharedToClassroomId', 'createdAt', 'updatedAt'])
+        && data.id == taskId
+        && data.ownerId == uid
+        && isValidStr(data.title, 1, 200)
+        && isValidOptStr(data, 'description', 5000)
+        && isValidOptStr(data, 'subjectId', 128)
+        && isValidOptStr(data, 'subjectName', 100)
+        && (data.category in ['homework', 'report', 'exercise', 'reading', 'project', 'exam', 'other'])
+        && (!('dueAt' in data) || data.dueAt == null || data.dueAt is timestamp)
+        && isValidOptStr(data, 'dueTime', 10)
+        && (data.priority in ['low', 'medium', 'high'])
+        && (data.status in ['not_started', 'in_progress', 'completed'])
+        && (!('estimatedMinutes' in data) || (data.estimatedMinutes is number && data.estimatedMinutes >= 0 && data.estimatedMinutes <= 1440))
+        && isValidOptStr(data, 'notes', 10000)
+        && isValidDriveLinks(data)
+        && (!('subtasks' in data) || (data.subtasks is list && data.subtasks.size() <= 50))
+        && (!('completedAt' in data) || data.completedAt == null || data.completedAt is timestamp)
+        && isValidOptStr(data, 'sharedToClassroomId', 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPersonalEvent(data, uid, eventId) {
+      return data.keys().hasAll(['id', 'ownerId', 'title', 'type', 'startAt', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'title', 'description', 'type', 'subjectId', 'subjectName', 'startAt', 'endAt', 'createdAt', 'updatedAt'])
+        && data.id == eventId
+        && data.ownerId == uid
+        && isValidStr(data.title, 1, 200)
+        && isValidOptStr(data, 'description', 2000)
+        && (data.type in ['deadline', 'exam', 'event', 'study'])
+        && isValidOptStr(data, 'subjectId', 128)
+        && isValidOptStr(data, 'subjectName', 100)
+        && data.startAt is timestamp
+        && (!('endAt' in data) || data.endAt == null || data.endAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSharedTask(data, classroomId, taskId) {
+      return data.keys().hasAll(['id', 'classroomId', 'createdBy', 'createdByName', 'title', 'category', 'priority', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'classroomId', 'createdBy', 'createdByName', 'title', 'description', 'subjectName', 'category', 'dueAt', 'priority', 'status', 'assigneeIds', 'completedByIds', 'driveLinks', 'sourceTaskId', 'createdAt', 'updatedAt'])
+        && data.id == taskId
+        && data.classroomId == classroomId
+        && isValidId(data.createdBy)
+        && isValidStr(data.createdByName, 1, 100)
+        && isValidStr(data.title, 1, 200)
+        && isValidOptStr(data, 'description', 5000)
+        && isValidOptStr(data, 'subjectName', 100)
+        && (data.category in ['homework', 'report', 'exercise', 'reading', 'project', 'exam', 'other'])
+        && (!('dueAt' in data) || data.dueAt == null || data.dueAt is timestamp)
+        && (data.priority in ['low', 'medium', 'high'])
+        && (data.status in ['not_started', 'in_progress', 'completed'])
+        && (!('assigneeIds' in data) || (data.assigneeIds is list && data.assigneeIds.size() <= 50))
+        && (!('completedByIds' in data) || (data.completedByIds is list && data.completedByIds.size() <= 50))
+        && isValidDriveLinks(data)
+        && isValidOptStr(data, 'sourceTaskId', 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSharedTaskComment(data, classroomId, taskId, commentId) {
+      return data.keys().hasAll(['id', 'classroomId', 'taskId', 'authorId', 'authorName', 'content', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'classroomId', 'taskId', 'authorId', 'authorName', 'content', 'replyToId', 'createdAt', 'updatedAt'])
+        && data.id == commentId
+        && data.classroomId == classroomId
+        && data.taskId == taskId
+        && isValidId(data.authorId)
+        && isValidStr(data.authorName, 1, 100)
+        && isValidStr(data.content, 1, 2000)
+        && isValidOptStr(data, 'replyToId', 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNote(data, uid, noteId) {
+      return data.keys().hasAll(['id', 'uid', 'title', 'content', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'uid', 'title', 'content', 'subject', 'subjectId', 'linkedTaskId', 'linkedTaskTitle', 'externalLinks', 'classroomId', 'createdAt', 'updatedAt'])
+        && data.id == noteId
+        && data.uid == uid
+        && isValidStr(data.title, 1, 200)
+        && isValidStr(data.content, 0, 20000)
+        && isValidOptStr(data, 'subject', 100)
+        && isValidOptStr(data, 'subjectId', 128)
+        && isValidOptStr(data, 'linkedTaskId', 128)
+        && isValidOptStr(data, 'linkedTaskTitle', 200)
+        && isValidExternalLinks(data)
+        && isValidOptStr(data, 'classroomId', 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFocusSession(data, uid, sessionId) {
+      return data.keys().hasAll(['id', 'uid', 'mode', 'durationMinutes', 'completedAt', 'createdAt'])
+        && data.keys().hasOnly(['id', 'uid', 'mode', 'durationMinutes', 'subject', 'subjectId', 'linkedTaskId', 'classroomId', 'taskTitle', 'completedAt', 'createdAt'])
+        && data.id == sessionId
+        && data.uid == uid
+        && (data.mode in ['25_5', '50_10', 'custom'])
+        && data.durationMinutes is number && data.durationMinutes >= 1 && data.durationMinutes <= 480
+        && isValidOptStr(data, 'subject', 100)
+        && isValidOptStr(data, 'subjectId', 128)
+        && isValidOptStr(data, 'linkedTaskId', 128)
+        && isValidOptStr(data, 'classroomId', 128)
+        && isValidOptStr(data, 'taskTitle', 200)
+        && data.completedAt is timestamp
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data, uid, notificationId) {
+      return data.keys().hasAll(['id', 'uid', 'type', 'title', 'read', 'createdAt'])
+        && data.keys().hasOnly(['id', 'uid', 'type', 'title', 'message', 'classroomId', 'itemId', 'read', 'createdAt'])
+        && data.id == notificationId
+        && data.uid == uid
+        && (data.type in ['assignment', 'announcement', 'deadline', 'review', 'feedback', 'invitation', 'comment', 'group'])
+        && isValidStr(data.title, 1, 200)
+        && isValidOptStr(data, 'message', 500)
+        && isValidOptStr(data, 'classroomId', 128)
+        && isValidOptStr(data, 'itemId', 128)
+        && data.read is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidTimetableSlot(data, uid, slotId) {
+      return data.keys().hasAll(['id', 'uid', 'dayOfWeek', 'startTime', 'endTime', 'subject', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'uid', 'dayOfWeek', 'startTime', 'endTime', 'subject', 'subjectId', 'color', 'room', 'teacherName', 'classroomId', 'createdAt', 'updatedAt'])
+        && data.id == slotId
+        && data.uid == uid
+        && data.dayOfWeek is int && data.dayOfWeek >= 0 && data.dayOfWeek <= 6
+        && data.startTime is string && data.startTime.size() <= 10 && data.startTime.matches('^\\d{2}:\\d{2}$')
+        && data.endTime is string && data.endTime.size() <= 10 && data.endTime.matches('^\\d{2}:\\d{2}$')
+        && isValidStr(data.subject, 1, 120)
+        && isValidOptStr(data, 'subjectId', 128)
+        && (!('color' in data) || (data.color is string && (data.color == '' || (data.color.size() == 7 && data.color.matches('^#[0-9a-fA-F]{6}$')))))
+        && isValidOptStr(data, 'room', 60)
+        && isValidOptStr(data, 'teacherName', 100)
+        && isValidOptStr(data, 'classroomId', 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // === User Private Data (PII Isolated) ===
+    match /users/{uid} {
+      allow get: if isValidId(uid) && isOwnerUid(uid);
+      allow list: if false;
+      allow create: if isOwnerUid(uid)
+        && isValidId(uid)
+        && isValidUserProfile(incoming(), uid)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwnerUid(uid)
+        && isValidId(uid)
+        && isValidUserProfile(incoming(), uid)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'defaultRole', 'browserNotifications', 'reminderLeadMinutes', 'updatedAt']);
+      allow delete: if isOwnerUid(uid) && isValidId(uid);
+
+      match /memberships/{classroomId} {
+        allow get: if isValidId(uid) && isValidId(classroomId) && isOwnerUid(uid);
+        allow list: if isOwnerUid(uid);
+        allow create: if isOwnerUid(uid)
+          && isValidId(classroomId)
+          && isValidUserMembership(incoming(), classroomId)
+          && incoming().joinedAt == request.time
+          && existsAfter(memberPath(classroomId, uid))
+          && incoming().role == getAfter(memberPath(classroomId, uid)).data.role;
+        allow update: if isOwnerUid(uid)
+          && isValidId(classroomId)
+          && isValidUserMembership(incoming(), classroomId)
+          && incoming().classroomId == existing().classroomId
+          && incoming().joinedAt == existing().joinedAt
+          && exists(memberPath(classroomId, uid))
+          && incoming().role == get(memberPath(classroomId, uid)).data.role
+          && incoming().diff(existing()).affectedKeys().hasOnly(['classroomName', 'subject', 'teacherName', 'gradeLevel', 'roomNumber', 'coverImage', 'role']);
+        allow delete: if isOwnerUid(uid) && isValidId(classroomId);
+      }
+
+      match /personalTasks/{taskId} {
+        allow get: if isValidId(uid) && isValidId(taskId) && isOwnerUid(uid);
+        allow list: if isOwnerUid(uid) && resource.data.uid == request.auth.uid;
+        allow create: if isOwnerUid(uid)
+          && isValidId(taskId)
+          && isValidPersonalTask(incoming(), uid, taskId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwnerUid(uid)
+          && isValidId(taskId)
+          && isValidPersonalTask(incoming(), uid, taskId)
+          && incoming().id == existing().id
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subject', 'classroomId', 'dueAt', 'completed', 'updatedAt']);
+        allow delete: if isOwnerUid(uid) && isValidId(taskId);
+      }
+
+      match /subjects/{subjectId} {
+        allow get: if isValidId(uid) && isValidId(subjectId) && isOwnerUid(uid);
+        allow list: if isOwnerUid(uid) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwnerUid(uid)
+          && isValidId(subjectId)
+          && isValidSubject(incoming(), uid, subjectId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwnerUid(uid)
+          && isValidId(subjectId)
+          && isValidSubject(incoming(), uid, subjectId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'color', 'icon', 'description', 'updatedAt']);
+        allow delete: if isOwnerUid(uid) && isValidId(subjectId);
+      }
+
+      match /tasks/{taskId} {
+        allow get: if isValidId(uid) && isValidId(taskId) && isOwnerUid(uid);
+        allow list: if isOwnerUid(uid) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwnerUid(uid)
+          && isValidId(taskId)
+          && isValidHomeworkTask(incoming(), uid, taskId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwnerUid(uid)
+          && isValidId(taskId)
+          && isValidHomeworkTask(incoming(), uid, taskId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'subjectId', 'subjectName', 'category', 'dueAt', 'dueTime', 'priority', 'status', 'estimatedMinutes', 'notes', 'driveLinks', 'subtasks', 'completedAt', 'sharedToClassroomId', 'updatedAt']);
+        allow delete: if isOwnerUid(uid) && isValidId(taskId);
+      }
+
+      match /events/{eventId} {
+        allow get: if isValidId(uid) && isValidId(eventId) && isOwnerUid(uid);
+        allow list: if isOwnerUid(uid) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwnerUid(uid)
+          && isValidId(eventId)
+          && isValidPersonalEvent(incoming(), uid, eventId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwnerUid(uid)
+          && isValidId(eventId)
+          && isValidPersonalEvent(incoming(), uid, eventId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'type', 'subjectId', 'subjectName', 'startAt', 'endAt', 'updatedAt']);
+        allow delete: if isOwnerUid(uid) && isValidId(eventId);
+      }
+
+      match /notes/{noteId} {
+        allow get: if isValidId(uid) && isValidId(noteId) && isOwnerUid(uid);
+        allow list: if isOwnerUid(uid) && resource.data.uid == request.auth.uid;
+        allow create: if isOwnerUid(uid)
+          && isValidId(noteId)
+          && isValidNote(incoming(), uid, noteId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwnerUid(uid)
+          && isValidId(noteId)
+          && isValidNote(incoming(), uid, noteId)
+          && incoming().id == existing().id
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'subject', 'subjectId', 'linkedTaskId', 'linkedTaskTitle', 'externalLinks', 'classroomId', 'updatedAt']);
+        allow delete: if isOwnerUid(uid) && isValidId(noteId);
+      }
+
+      match /focusSessions/{sessionId} {
+        allow get: if isValidId(uid) && isValidId(sessionId) && isOwnerUid(uid);
+        allow list: if isOwnerUid(uid) && resource.data.uid == request.auth.uid;
+        allow create: if isOwnerUid(uid)
+          && isValidId(sessionId)
+          && isValidFocusSession(incoming(), uid, sessionId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isOwnerUid(uid) && isValidId(sessionId);
+      }
+
+      match /notifications/{notificationId} {
+        allow get: if isValidId(uid) && isValidId(notificationId) && isOwnerUid(uid);
+        allow list: if isOwnerUid(uid) && resource.data.uid == request.auth.uid;
+        allow create: if isOwnerUid(uid)
+          && isValidId(notificationId)
+          && isValidNotification(incoming(), uid, notificationId)
+          && incoming().createdAt == request.time;
+        allow update: if isOwnerUid(uid)
+          && isValidId(notificationId)
+          && isValidNotification(incoming(), uid, notificationId)
+          && incoming().id == existing().id
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+        allow delete: if isOwnerUid(uid) && isValidId(notificationId);
+      }
+
+      match /timetable/{slotId} {
+        allow get: if isValidId(uid) && isValidId(slotId) && isOwnerUid(uid);
+        allow list: if isOwnerUid(uid) && resource.data.uid == request.auth.uid;
+        allow create: if isOwnerUid(uid)
+          && isValidId(slotId)
+          && isValidTimetableSlot(incoming(), uid, slotId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwnerUid(uid)
+          && isValidId(slotId)
+          && isValidTimetableSlot(incoming(), uid, slotId)
+          && incoming().id == existing().id
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['dayOfWeek', 'startTime', 'endTime', 'subject', 'subjectId', 'color', 'room', 'teacherName', 'classroomId', 'updatedAt']);
+        allow delete: if isOwnerUid(uid) && isValidId(slotId);
+      }
+    }
+
+    // === Invite Code Exact Lookup (Never Listable!) ===
+    match /inviteCodes/{code} {
+      allow get: if isSignedIn() && code is string && code.size() >= 6 && code.size() <= 16 && code.matches('^[A-Z0-9]+$');
+      allow list: if false;
+      allow create: if isEmailVerified()
+        && isValidInviteCode(incoming(), code)
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(classroomPath(incoming().classroomId))
+        && isClassStaff(incoming().classroomId);
+      allow update: if isEmailVerified()
+        && isValidInviteCode(incoming(), code)
+        && isClassStaff(existing().classroomId)
+        && incoming().code == existing().code
+        && incoming().classroomId == existing().classroomId
+        && incoming().invitationToken == existing().invitationToken
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isEmailVerified() && isClassStaff(existing().classroomId);
+    }
+
+    // === Classrooms (Private, Capacity <= 50, RBAC) ===
+    match /classrooms/{classroomId} {
+      allow get: if isValidId(classroomId) && isClassMember(classroomId);
+      allow list: if false;
+      allow create: if isEmailVerified()
+        && isValidId(classroomId)
+        && isValidClassroom(incoming(), classroomId)
+        && incoming().ownerId == request.auth.uid
+        && incoming().memberCount == 1
+        && incoming().capacity <= 50
+        && incoming().status == 'active'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(memberPath(classroomId, request.auth.uid))
+        && getAfter(memberPath(classroomId, request.auth.uid)).data.role == 'owner';
+
+      allow update: if isSignedIn()
+        && isValidId(classroomId)
+        && isValidClassroom(incoming(), classroomId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Owner updates classroom settings or transfers ownership
+          (isEmailVerified()
+            && isClassOwner(classroomId)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'subject', 'teacherName', 'gradeLevel', 'roomNumber', 'coverImage', 'status', 'allowStudentComments', 'allowLateSubmission', 'ownerId', 'capacity', 'updatedAt'])
+            && incoming().capacity >= existing().memberCount
+            && incoming().capacity <= 50)
+          ||
+          // Action 2: Atomic member join increment (capacity strictly <= 50)
+          (isEmailVerified()
+            && existing().status == 'active'
+            && existing().memberCount < existing().capacity
+            && incoming().memberCount == existing().memberCount + 1
+            && incoming().memberCount <= 50
+            && !exists(memberPath(classroomId, request.auth.uid))
+            && existsAfter(memberPath(classroomId, request.auth.uid))
+            && (getAfter(memberPath(classroomId, request.auth.uid)).data.role in ['member', 'student'])
+            && isValidInvitationForJoin(classroomId, getAfter(memberPath(classroomId, request.auth.uid)).data.invitationToken)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['memberCount', 'updatedAt']))
+          ||
+          // Action 3: Atomic member leave / removal decrement
+          (isEmailVerified()
+            && incoming().memberCount == existing().memberCount - 1
+            && incoming().memberCount >= 1
+            && incoming().diff(existing()).affectedKeys().hasOnly(['memberCount', 'updatedAt'])
+            && (isClassStaff(classroomId) || (!existsAfter(memberPath(classroomId, request.auth.uid)) && exists(memberPath(classroomId, request.auth.uid)) && getMemberRole(classroomId) != 'owner')))
+        );
+
+      allow delete: if isEmailVerified() && isValidId(classroomId) && isClassOwner(classroomId);
+
+      // --- Classroom Members ---
+      match /members/{uid} {
+        allow get: if isValidId(classroomId) && isValidId(uid) && isClassMember(classroomId);
+        allow list: if isClassMember(classroomId);
+        allow create: if isEmailVerified()
+          && isValidId(classroomId)
+          && isValidId(uid)
+          && isValidMember(incoming(), uid)
+          && incoming().joinedAt == request.time
+          && incoming().updatedAt == request.time
+          && !exists(memberPath(classroomId, uid))
+          && (
+            // Branch A: Creator creating themselves as owner inside classroom creation batch
+            (uid == request.auth.uid
+              && incoming().role == 'owner'
+              && !exists(classroomPath(classroomId))
+              && existsAfter(classroomPath(classroomId))
+              && getAfter(classroomPath(classroomId)).data.ownerId == request.auth.uid
+              && getAfter(classroomPath(classroomId)).data.memberCount == 1)
+            ||
+            // Branch B: Authenticated user joining via active, unexpired invitation as member/student only
+            (uid == request.auth.uid
+              && (incoming().role in ['member', 'student'])
+              && 'invitationToken' in incoming()
+              && exists(classroomPath(classroomId))
+              && get(classroomPath(classroomId)).data.status == 'active'
+              && get(classroomPath(classroomId)).data.memberCount < get(classroomPath(classroomId)).data.capacity
+              && getAfter(classroomPath(classroomId)).data.memberCount == get(classroomPath(classroomId)).data.memberCount + 1
+              && getAfter(classroomPath(classroomId)).data.memberCount <= 50
+              && isValidInvitationForJoin(classroomId, incoming().invitationToken))
+          );
+
+        allow update: if isEmailVerified()
+          && isValidId(classroomId)
+          && isValidId(uid)
+          && isValidMember(incoming(), uid)
+          && incoming().uid == existing().uid
+          && incoming().joinedAt == existing().joinedAt
+          && incoming().updatedAt == request.time
+          && (
+            // Member updates own display name / avatar only (NEVER role!)
+            (uid == request.auth.uid
+              && incoming().role == existing().role
+              && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt']))
+            ||
+            // Owner manages teacher/admin/student roles
+            (isClassOwner(classroomId)
+              && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'updatedAt']))
+          );
+
+        allow delete: if isEmailVerified()
+          && isValidId(classroomId)
+          && isValidId(uid)
+          && (
+            (uid == request.auth.uid && existing().role != 'owner')
+            || (isClassOwner(classroomId) && existing().role != 'owner')
+            || (isClassStaff(classroomId) && (existing().role in ['member', 'student']))
+          );
+      }
+
+      // --- Classroom Invitations ---
+      match /invitations/{invitationToken} {
+        allow get: if isSignedIn() && isValidId(classroomId) && isValidId(invitationToken) && invitationToken.size() >= 16;
+        allow list: if isClassStaff(classroomId);
+        allow create: if isEmailVerified()
+          && isValidId(classroomId)
+          && isValidId(invitationToken)
+          && isValidInvitation(incoming(), classroomId, invitationToken)
+          && incoming().createdBy == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isClassStaff(classroomId);
+        allow update: if isEmailVerified()
+          && isValidId(classroomId)
+          && isValidId(invitationToken)
+          && isValidInvitation(incoming(), classroomId, invitationToken)
+          && isClassStaff(classroomId)
+          && incoming().token == existing().token
+          && incoming().code == existing().code
+          && incoming().classroomId == existing().classroomId
+          && incoming().createdBy == existing().createdBy
+          && (incoming().roleToGrant in ['member', 'student'])
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'expiresAt', 'updatedAt']);
+        allow delete: if isEmailVerified() && isValidId(classroomId) && isValidId(invitationToken) && isClassStaff(classroomId);
+      }
+
+      // --- Announcements & Comments ---
+      match /announcements/{announcementId} {
+        allow get: if isValidId(classroomId) && isValidId(announcementId) && isClassMember(classroomId);
+        allow list: if isClassMember(classroomId);
+        allow create: if isEmailVerified()
+          && isValidId(classroomId)
+          && isValidId(announcementId)
+          && isValidAnnouncement(incoming(), classroomId, announcementId)
+          && incoming().authorId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isClassStaff(classroomId);
+        allow update: if isEmailVerified()
+          && isValidId(classroomId)
+          && isValidId(announcementId)
+          && isValidAnnouncement(incoming(), classroomId, announcementId)
+          && isClassStaff(classroomId)
+          && incoming().id == existing().id
+          && incoming().classroomId == existing().classroomId
+          && incoming().authorId == existing().authorId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'pinned', 'archived', 'attachments', 'updatedAt']);
+        allow delete: if isEmailVerified() && isValidId(classroomId) && isValidId(announcementId) && isClassStaff(classroomId);
+
+        match /comments/{commentId} {
+          allow get: if isValidId(classroomId) && isValidId(announcementId) && isValidId(commentId) && isClassMember(classroomId);
+          allow list: if isClassMember(classroomId);
+          allow create: if isEmailVerified()
+            && isValidId(classroomId)
+            && isValidId(announcementId)
+            && isValidId(commentId)
+            && isValidComment(incoming(), classroomId, announcementId, commentId)
+            && incoming().authorId == request.auth.uid
+            && incoming().createdAt == request.time
+            && incoming().updatedAt == request.time
+            && isClassMember(classroomId)
+            && (isClassStaff(classroomId) || get(classroomPath(classroomId)).data.allowStudentComments == true);
+          allow update: if isEmailVerified()
+            && isValidId(classroomId)
+            && isValidId(announcementId)
+            && isValidId(commentId)
+            && isValidComment(incoming(), classroomId, announcementId, commentId)
+            && existing().authorId == request.auth.uid
+            && incoming().id == existing().id
+            && incoming().authorId == existing().authorId
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly(['content', 'updatedAt']);
+          allow delete: if isEmailVerified()
+            && isValidId(classroomId)
+            && isValidId(announcementId)
+            && isValidId(commentId)
+            && (existing().authorId == request.auth.uid || isClassStaff(classroomId));
+        }
+      }
+
+      // --- Assignments & Independent Student Submissions ---
+      match /assignments/{assignmentId} {
+        allow get: if isValidId(classroomId) && isValidId(assignmentId) && isClassMember(classroomId);
+        allow list: if isClassMember(classroomId);
+        allow create: if isEmailVerified()
+          && isValidId(classroomId)
+          && isValidId(assignmentId)
+          && isValidAssignment(incoming(), classroomId, assignmentId)
+          && incoming().teacherId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isClassTeacherOrOwner(classroomId);
+        allow update: if isEmailVerified()
+          && isValidId(classroomId)
+          && isValidId(assignmentId)
+          && isValidAssignment(incoming(), classroomId, assignmentId)
+          && isClassTeacherOrOwner(classroomId)
+          && incoming().id == existing().id
+          && incoming().classroomId == existing().classroomId
+          && incoming().teacherId == existing().teacherId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'subject', 'dueAt', 'priority', 'allowResubmit', 'maxScore', 'targetStudentIds', 'attachments', 'status', 'updatedAt']);
+        allow delete: if isEmailVerified() && isValidId(classroomId) && isValidId(assignmentId) && isClassTeacherOrOwner(classroomId);
+
+        match /submissions/{uid} {
+          allow get: if isValidId(classroomId) && isValidId(assignmentId) && isValidId(uid)
+            && (uid == request.auth.uid || isClassTeacherOrOwner(classroomId) || isClassStaff(classroomId));
+          allow list: if isClassMember(classroomId)
+            && (isClassStaff(classroomId) || resource.data.uid == request.auth.uid);
+          allow create: if isEmailVerified()
+            && isValidId(classroomId)
+            && isValidId(assignmentId)
+            && isValidId(uid)
+            && isClassMember(classroomId)
+            && isValidSubmission(incoming(), classroomId, assignmentId, uid)
+            && incoming().createdAt == request.time
+            && incoming().updatedAt == request.time
+            && (
+              (uid == request.auth.uid
+                && (incoming().status in ['not_started', 'in_progress', 'submitted', 'late'])
+                && !('score' in incoming())
+                && !('feedback' in incoming())
+                && !('reviewedBy' in incoming())
+                && !('reviewedAt' in incoming()))
+              ||
+              (isClassTeacherOrOwner(classroomId)
+                && incoming().status == 'reviewed'
+                && incoming().reviewedBy == request.auth.uid)
+            );
+          allow update: if isEmailVerified()
+            && isValidId(classroomId)
+            && isValidId(assignmentId)
+            && isValidId(uid)
+            && isValidSubmission(incoming(), classroomId, assignmentId, uid)
+            && incoming().uid == existing().uid
+            && incoming().classroomId == existing().classroomId
+            && incoming().assignmentId == existing().assignmentId
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && (
+              // Student updates own submission work (cannot alter review fields!)
+              (uid == request.auth.uid
+                && isClassMember(classroomId)
+                && existing().status != 'reviewed'
+                && (incoming().status in ['not_started', 'in_progress', 'submitted', 'late'])
+                && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'note', 'attachments', 'isLate', 'submittedAt', 'updatedAt']))
+              ||
+              // Teacher / Owner reviews submission and gives feedback
+              (isClassTeacherOrOwner(classroomId)
+                && incoming().reviewedBy == request.auth.uid
+                && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'feedback', 'score', 'reviewedBy', 'reviewedAt', 'updatedAt']))
+            );
+          allow delete: if isEmailVerified() && isValidId(classroomId) && isValidId(assignmentId) && isValidId(uid) && isClassOwner(classroomId);
+        }
+      }
+
+      // --- Learning Materials ---
+      match /materials/{materialId} {
+        allow get: if isValidId(classroomId) && isValidId(materialId) && isClassMember(classroomId);
+        allow list: if isClassMember(classroomId);
+        allow create: if isEmailVerified()
+          && isValidId(classroomId)
+          && isValidId(materialId)
+          && isValidMaterial(incoming(), classroomId, materialId)
+          && incoming().addedBy == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isClassStaff(classroomId);
+        allow update: if isEmailVerified()
+          && isValidId(classroomId)
+          && isValidId(materialId)
+          && isValidMaterial(incoming(), classroomId, materialId)
+          && isClassStaff(classroomId)
+          && incoming().id == existing().id
+          && incoming().classroomId == existing().classroomId
+          && incoming().addedBy == existing().addedBy
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'category', 'driveFileId', 'fileName', 'mimeType', 'webViewLink', 'updatedAt']);
+        allow delete: if isEmailVerified() && isValidId(classroomId) && isValidId(materialId) && isClassStaff(classroomId);
+      }
+
+      // --- Classroom Events ---
+      match /events/{eventId} {
+        allow get: if isValidId(classroomId) && isValidId(eventId) && isClassMember(classroomId);
+        allow list: if isClassMember(classroomId);
+        allow create: if isEmailVerified()
+          && isValidId(classroomId)
+          && isValidId(eventId)
+          && isValidEvent(incoming(), classroomId, eventId)
+          && incoming().createdBy == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isClassStaff(classroomId);
+        allow update: if isEmailVerified()
+          && isValidId(classroomId)
+          && isValidId(eventId)
+          && isValidEvent(incoming(), classroomId, eventId)
+          && isClassStaff(classroomId)
+          && incoming().id == existing().id
+          && incoming().classroomId == existing().classroomId
+          && incoming().createdBy == existing().createdBy
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'type', 'subject', 'startAt', 'endAt', 'updatedAt']);
+        allow delete: if isEmailVerified() && isValidId(classroomId) && isValidId(eventId) && isClassStaff(classroomId);
+      }
+      // --- Shared Peer Group Tasks & Comments ---
+      match /sharedTasks/{taskId} {
+        allow get: if isValidId(classroomId) && isValidId(taskId) && isClassMember(classroomId);
+        allow list: if isClassMember(classroomId);
+        allow create: if isEmailVerified()
+          && isValidId(classroomId)
+          && isValidId(taskId)
+          && isValidSharedTask(incoming(), classroomId, taskId)
+          && incoming().createdBy == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isClassMember(classroomId);
+        allow update: if isEmailVerified()
+          && isValidId(classroomId)
+          && isValidId(taskId)
+          && isValidSharedTask(incoming(), classroomId, taskId)
+          && isClassMember(classroomId)
+          && incoming().id == existing().id
+          && incoming().classroomId == existing().classroomId
+          && incoming().createdBy == existing().createdBy
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            (isClassStaff(classroomId) || existing().createdBy == request.auth.uid)
+              && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'subjectName', 'category', 'dueAt', 'priority', 'status', 'assigneeIds', 'completedByIds', 'driveLinks', 'updatedAt'])
+            ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'completedByIds', 'updatedAt'])
+          );
+        allow delete: if isEmailVerified() && isValidId(classroomId) && isValidId(taskId) && (isClassStaff(classroomId) || existing().createdBy == request.auth.uid);
+
+        match /comments/{commentId} {
+          allow get: if isValidId(classroomId) && isValidId(taskId) && isValidId(commentId) && isClassMember(classroomId);
+          allow list: if isClassMember(classroomId);
+          allow create: if isEmailVerified()
+            && isValidId(classroomId)
+            && isValidId(taskId)
+            && isValidId(commentId)
+            && isValidSharedTaskComment(incoming(), classroomId, taskId, commentId)
+            && incoming().authorId == request.auth.uid
+            && incoming().createdAt == request.time
+            && incoming().updatedAt == request.time
+            && isClassMember(classroomId);
+          allow update: if isEmailVerified()
+            && isValidId(classroomId)
+            && isValidId(taskId)
+            && isValidId(commentId)
+            && isValidSharedTaskComment(incoming(), classroomId, taskId, commentId)
+            && isClassMember(classroomId)
+            && existing().authorId == request.auth.uid
+            && incoming().id == existing().id
+            && incoming().classroomId == existing().classroomId
+            && incoming().taskId == existing().taskId
+            && incoming().authorId == existing().authorId
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly(['content', 'updatedAt']);
+          allow delete: if isEmailVerified() && isValidId(classroomId) && isValidId(taskId) && isValidId(commentId) && (existing().authorId == request.auth.uid || isClassStaff(classroomId));
+        }
+      }
+    }
+  }
+}

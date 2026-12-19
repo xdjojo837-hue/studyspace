@@ -1,0 +1,11 @@
+{
+  "name": "StudySpace — จัดการการบ้านและวางแผนการเรียนส่วนตัว",
+  "short_name": "StudySpace",
+  "description": "สมุดวางแผนการบ้าน รายวิชา ตารางเรียน บันทึก โหมดโฟกัส และสถิติการเรียนส่วนตัว พร้อมกลุ่มเพื่อนแชร์งานแบบเลือกใช้ได้เอง ฟรี 100%",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F1EA",
+  "theme_color": "#8B6B52",
+  "lang": "th",
+  "icons": []
+}

@@ -1,0 +1,468 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile isolated to the authenticated owner.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "defaultRole": { "type": "string", "enum": ["student", "teacher"] },
+        "browserNotifications": { "type": "boolean" },
+        "reminderLeadMinutes": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "defaultRole", "createdAt", "updatedAt"]
+    },
+    "UserMembership": {
+      "title": "UserMembership",
+      "description": "Per-user classroom index record for fast dashboard lookups without listing all classrooms.",
+      "type": "object",
+      "properties": {
+        "classroomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classroomName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "teacherName": { "type": "string", "maxLength": 100 },
+        "gradeLevel": { "type": "string", "maxLength": 40 },
+        "roomNumber": { "type": "string", "maxLength": 40 },
+        "coverImage": { "type": "string", "maxLength": 300 },
+        "role": { "type": "string", "enum": ["owner", "teacher", "admin", "student"] },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classroomId", "classroomName", "role", "joinedAt"]
+    },
+    "Classroom": {
+      "title": "Classroom",
+      "description": "Private digital classroom with role-based membership and capacity limit of 50.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "teacherName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "gradeLevel": { "type": "string", "maxLength": 40 },
+        "roomNumber": { "type": "string", "maxLength": 40 },
+        "coverImage": { "type": "string", "maxLength": 300 },
+        "memberCount": { "type": "number" },
+        "capacity": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "allowStudentComments": { "type": "boolean" },
+        "allowLateSubmission": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "subject", "teacherName", "ownerId", "memberCount", "capacity", "status", "createdAt", "updatedAt"]
+    },
+    "ClassroomMember": {
+      "title": "ClassroomMember",
+      "description": "Classroom membership record without private email exposure.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["owner", "teacher", "admin", "student"] },
+        "membershipStatus": { "type": "string", "enum": ["active"] },
+        "invitationToken": { "type": "string", "maxLength": 128 },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "membershipStatus", "joinedAt", "updatedAt"]
+    },
+    "Invitation": {
+      "title": "Invitation",
+      "description": "Cryptographically random classroom invitation token granting student role only.",
+      "type": "object",
+      "properties": {
+        "token": { "type": "string", "minLength": 16, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 6, "maxLength": 16, "pattern": "^[A-Z0-9]+$" },
+        "classroomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classroomName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "teacherName": { "type": "string", "maxLength": 100 },
+        "gradeLevel": { "type": "string", "maxLength": 40 },
+        "roomNumber": { "type": "string", "maxLength": 40 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "roleToGrant": { "type": "string", "enum": ["student"] },
+        "status": { "type": "string", "enum": ["active", "revoked"] },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["token", "code", "classroomId", "classroomName", "createdBy", "roleToGrant", "status", "expiresAt", "createdAt", "updatedAt"]
+    },
+    "InviteCode": {
+      "title": "InviteCode",
+      "description": "Exact-get lookup mapping random join code to classroom invitation token.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 6, "maxLength": 16, "pattern": "^[A-Z0-9]+$" },
+        "classroomId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "invitationToken": { "type": "string", "minLength": 16, "maxLength": 128 },
+        "classroomName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "teacherName": { "type": "string", "maxLength": 100 },
+        "gradeLevel": { "type": "string", "maxLength": 40 },
+        "roomNumber": { "type": "string", "maxLength": 40 },
+        "roleToGrant": { "type": "string", "enum": ["student"] },
+        "status": { "type": "string", "enum": ["active", "revoked"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "classroomId", "invitationToken", "classroomName", "roleToGrant", "status", "createdBy", "expiresAt", "createdAt", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Classroom announcement post with optional Google Drive file metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "classroomId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 5000 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 100 },
+        "pinned": { "type": "boolean" },
+        "archived": { "type": "boolean" },
+        "attachments": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "classroomId", "title", "content", "authorId", "authorName", "pinned", "archived", "createdAt", "updatedAt"]
+    },
+    "AnnouncementComment": {
+      "title": "AnnouncementComment",
+      "description": "Structured comment or reply on a classroom announcement.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "classroomId": { "type": "string", "maxLength": 128 },
+        "announcementId": { "type": "string", "maxLength": 128 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 100 },
+        "authorRole": { "type": "string", "enum": ["owner", "teacher", "admin", "student"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "replyToId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "classroomId", "announcementId", "authorId", "authorName", "content", "createdAt", "updatedAt"]
+    },
+    "Assignment": {
+      "title": "Assignment",
+      "description": "Classroom homework assignment created by owner, teacher, or admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "classroomId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 5000 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "teacherName": { "type": "string", "maxLength": 100 },
+        "dueAt": { "type": "string", "format": "date-time" },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "allowResubmit": { "type": "boolean" },
+        "maxScore": { "type": "number" },
+        "targetStudentIds": { "type": "array" },
+        "attachments": { "type": "array" },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "classroomId", "title", "subject", "teacherId", "teacherName", "dueAt", "priority", "status", "createdAt", "updatedAt"]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "Independent per-student assignment submission and teacher review.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "classroomId": { "type": "string", "maxLength": 128 },
+        "assignmentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["not_started", "in_progress", "submitted", "reviewed", "late"] },
+        "note": { "type": "string", "maxLength": 3000 },
+        "attachments": { "type": "array" },
+        "isLate": { "type": "boolean" },
+        "feedback": { "type": "string", "maxLength": 2000 },
+        "score": { "type": "number" },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "classroomId", "assignmentId", "studentName", "status", "createdAt", "updatedAt"]
+    },
+    "Material": {
+      "title": "Material",
+      "description": "Categorized learning resource referencing Google Drive or external URL metadata only.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "classroomId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "category": { "type": "string", "enum": ["document", "lecture", "worksheet", "reference", "video"] },
+        "driveFileId": { "type": "string", "maxLength": 200 },
+        "fileName": { "type": "string", "maxLength": 300 },
+        "mimeType": { "type": "string", "maxLength": 150 },
+        "webViewLink": { "type": "string", "maxLength": 1000 },
+        "addedBy": { "type": "string", "maxLength": 128 },
+        "addedByName": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "classroomId", "title", "category", "webViewLink", "addedBy", "addedByName", "createdAt", "updatedAt"]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "Classroom academic event or exam date.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "classroomId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "type": { "type": "string", "enum": ["deadline", "exam", "event", "study"] },
+        "subject": { "type": "string", "maxLength": 100 },
+        "startAt": { "type": "string", "format": "date-time" },
+        "endAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "classroomId", "title", "type", "startAt", "createdBy", "createdAt", "updatedAt"]
+    },
+    "PersonalTask": {
+      "title": "PersonalTask",
+      "description": "Student personal study goal or task.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "classroomId": { "type": "string", "maxLength": 128 },
+        "dueAt": { "type": "string", "format": "date-time" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "title", "completed", "createdAt", "updatedAt"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Personal study subject owned by the authenticated user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "color": { "type": "string", "maxLength": 20 },
+        "icon": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "color", "icon", "createdAt", "updatedAt"]
+    },
+    "HomeworkTask": {
+      "title": "HomeworkTask",
+      "description": "Personal homework item or study task with subtasks, Drive links, and optional sharing metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 5000 },
+        "subjectId": { "type": "string", "maxLength": 128 },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "enum": ["homework", "report", "exercise", "reading", "project", "exam", "other"] },
+        "dueAt": { "type": "string", "format": "date-time" },
+        "dueTime": { "type": "string", "maxLength": 10 },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "status": { "type": "string", "enum": ["not_started", "in_progress", "completed"] },
+        "estimatedMinutes": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 10000 },
+        "driveLinks": { "type": "array" },
+        "subtasks": { "type": "array" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "sharedToClassroomId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "category", "priority", "status", "createdAt", "updatedAt"]
+    },
+    "PersonalEvent": {
+      "title": "PersonalEvent",
+      "description": "Personal study event, exam date, or schedule item owned by the user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "type": { "type": "string", "enum": ["deadline", "exam", "event", "study"] },
+        "subjectId": { "type": "string", "maxLength": 128 },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "startAt": { "type": "string", "format": "date-time" },
+        "endAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "type", "startAt", "createdAt", "updatedAt"]
+    },
+    "SharedGroupTask": {
+      "title": "SharedGroupTask",
+      "description": "Optional peer-shared assignment inside a private StudySpace group.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "classroomId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdByName": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 5000 },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "enum": ["homework", "report", "exercise", "reading", "project", "exam", "other"] },
+        "dueAt": { "type": "string", "format": "date-time" },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "status": { "type": "string", "enum": ["not_started", "in_progress", "completed"] },
+        "assigneeIds": { "type": "array" },
+        "completedByIds": { "type": "array" },
+        "driveLinks": { "type": "array" },
+        "sourceTaskId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "classroomId", "createdBy", "createdByName", "title", "category", "priority", "status", "createdAt", "updatedAt"]
+    },
+    "SharedTaskComment": {
+      "title": "SharedTaskComment",
+      "description": "Realtime comment or reply on a shared peer group task.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "classroomId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "taskId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 100 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "replyToId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "classroomId", "taskId", "authorId", "authorName", "content", "createdAt", "updatedAt"]
+    },
+    "StudyNote": {
+      "title": "StudyNote",
+      "description": "Personal Markdown study note stored in Firestore with optional subject/task links.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "content": { "type": "string", "maxLength": 20000 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "subjectId": { "type": "string", "maxLength": 128 },
+        "linkedTaskId": { "type": "string", "maxLength": 128 },
+        "linkedTaskTitle": { "type": "string", "maxLength": 200 },
+        "externalLinks": { "type": "array" },
+        "classroomId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "title", "content", "createdAt", "updatedAt"]
+    },
+    "FocusSession": {
+      "title": "FocusSession",
+      "description": "Recorded Pomodoro focus study session.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "mode": { "type": "string", "enum": ["25_5", "50_10", "custom"] },
+        "durationMinutes": { "type": "number" },
+        "subject": { "type": "string", "maxLength": 100 },
+        "subjectId": { "type": "string", "maxLength": 128 },
+        "linkedTaskId": { "type": "string", "maxLength": 128 },
+        "classroomId": { "type": "string", "maxLength": 128 },
+        "taskTitle": { "type": "string", "maxLength": 200 },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "mode", "durationMinutes", "completedAt", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "User in-app notification item.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["assignment", "announcement", "deadline", "review", "feedback", "invitation", "comment", "group"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "message": { "type": "string", "maxLength": 500 },
+        "classroomId": { "type": "string", "maxLength": 128 },
+        "itemId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "type", "title", "read", "createdAt"]
+    },
+    "TimetableSlot": {
+      "title": "TimetableSlot",
+      "description": "Weekly personal timetable slot.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "dayOfWeek": { "type": "number" },
+        "startTime": { "type": "string", "maxLength": 10 },
+        "endTime": { "type": "string", "maxLength": 10 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "subjectId": { "type": "string", "maxLength": 128 },
+        "color": { "type": "string", "maxLength": 20 },
+        "room": { "type": "string", "maxLength": 60 },
+        "teacherName": { "type": "string", "maxLength": 100 },
+        "classroomId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "dayOfWeek", "startTime", "endTime", "subject", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Private user profile data" },
+    "/users/{uid}/subjects/{subjectId}": { "schema": { "$ref": "#/entities/Subject" }, "description": "Personal subjects" },
+    "/users/{uid}/tasks/{taskId}": { "schema": { "$ref": "#/entities/HomeworkTask" }, "description": "Personal homework and study tasks" },
+    "/users/{uid}/events/{eventId}": { "schema": { "$ref": "#/entities/PersonalEvent" }, "description": "Personal calendar events" },
+    "/users/{uid}/memberships/{classroomId}": { "schema": { "$ref": "#/entities/UserMembership" }, "description": "User joined group references" },
+    "/users/{uid}/personalTasks/{taskId}": { "schema": { "$ref": "#/entities/PersonalTask" }, "description": "Legacy personal study tasks" },
+    "/users/{uid}/notes/{noteId}": { "schema": { "$ref": "#/entities/StudyNote" }, "description": "Personal Markdown notes" },
+    "/users/{uid}/focusSessions/{sessionId}": { "schema": { "$ref": "#/entities/FocusSession" }, "description": "Focus timer history" },
+    "/users/{uid}/notifications/{notificationId}": { "schema": { "$ref": "#/entities/NotificationItem" }, "description": "In-app notifications" },
+    "/users/{uid}/timetable/{slotId}": { "schema": { "$ref": "#/entities/TimetableSlot" }, "description": "Personal weekly timetable" },
+    "/classrooms/{classroomId}": { "schema": { "$ref": "#/entities/Classroom" }, "description": "Private peer group metadata" },
+    "/classrooms/{classroomId}/members/{uid}": { "schema": { "$ref": "#/entities/ClassroomMember" }, "description": "Group RBAC members" },
+    "/classrooms/{classroomId}/invitations/{invitationToken}": { "schema": { "$ref": "#/entities/Invitation" }, "description": "Group invitation tokens" },
+    "/inviteCodes/{code}": { "schema": { "$ref": "#/entities/InviteCode" }, "description": "Exact lookup codes for joining groups" },
+    "/classrooms/{classroomId}/sharedTasks/{taskId}": { "schema": { "$ref": "#/entities/SharedGroupTask" }, "description": "Shared group homework tasks" },
+    "/classrooms/{classroomId}/sharedTasks/{taskId}/comments/{commentId}": { "schema": { "$ref": "#/entities/SharedTaskComment" }, "description": "Realtime shared task comments" },
+    "/classrooms/{classroomId}/announcements/{announcementId}": { "schema": { "$ref": "#/entities/Announcement" }, "description": "Group announcements" },
+    "/classrooms/{classroomId}/announcements/{announcementId}/comments/{commentId}": { "schema": { "$ref": "#/entities/AnnouncementComment" }, "description": "Announcement comments and replies" },
+    "/classrooms/{classroomId}/assignments/{assignmentId}": { "schema": { "$ref": "#/entities/Assignment" }, "description": "Legacy classroom assignments" },
+    "/classrooms/{classroomId}/assignments/{assignmentId}/submissions/{uid}": { "schema": { "$ref": "#/entities/Submission" }, "description": "Legacy submissions" },
+    "/classrooms/{classroomId}/materials/{materialId}": { "schema": { "$ref": "#/entities/Material" }, "description": "Shared Drive learning materials" },
+    "/classrooms/{classroomId}/events/{eventId}": { "schema": { "$ref": "#/entities/CalendarEvent" }, "description": "Group calendar events" }
+  }
+}
