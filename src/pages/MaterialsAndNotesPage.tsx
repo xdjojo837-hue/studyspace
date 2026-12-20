@@ -5,11 +5,10 @@ import {
   Eye,
   FolderOpen,
   Link2,
-  Loader2,
   NotebookPen,
   Pencil,
+  Pin,
   Plus,
-  Search,
   Trash2,
 } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
@@ -24,19 +23,57 @@ import {
 import { buildAttachmentFromManualUrl } from '../services/google-drive/driveService';
 import { isSafeHttpUrl } from '../utils/drive';
 import { formatThaiDate } from '../utils/thaiDate';
-import { ConfirmDialog, EmptyState, LoadingRows } from '../components/ui/Common';
+import {
+  ConfirmDialog,
+  EmptyState,
+  LoadingRows,
+  PrimaryButton,
+  SafeImage,
+  SearchField,
+} from '../components/ui/Common';
 import { getThaiErrorMessage } from '../services/firebase/config';
+
+const NOTE_CATEGORIES = ['ทั้งหมด', 'สรุปบทเรียน', 'สูตรสำคัญ', 'เตรียมสอบ', 'ไอเดีย / อื่น ๆ'] as const;
+
+interface NotePrefs {
+  pinnedIds: string[];
+  categories: Record<string, string>;
+}
+
+function loadNotePrefs(uid?: string): NotePrefs {
+  if (!uid || typeof localStorage === 'undefined') return { pinnedIds: [], categories: {} };
+  try {
+    const raw = localStorage.getItem(`studyspace_note_prefs_${uid}`);
+    if (!raw) return { pinnedIds: [], categories: {} };
+    const parsed = JSON.parse(raw) as Partial<NotePrefs>;
+    return {
+      pinnedIds: Array.isArray(parsed.pinnedIds) ? parsed.pinnedIds : [],
+      categories: parsed.categories && typeof parsed.categories === 'object' ? parsed.categories : {},
+    };
+  } catch {
+    return { pinnedIds: [], categories: {} };
+  }
+}
+
+function saveNotePrefs(uid: string | undefined, prefs: NotePrefs) {
+  if (!uid || typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(`studyspace_note_prefs_${uid}`, JSON.stringify(prefs));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
 
 /**
  * Lightweight safe Markdown preview rendered purely with React elements (no raw HTML injection).
  */
 const SafeMarkdownPreview: React.FC<{ content: string }> = ({ content }) => {
   if (!content.trim()) {
-    return <p className="text-sm text-[#87796C] italic">ยังไม่มีเนื้อหาสำหรับแสดงตัวอย่าง</p>;
+    return <p className="text-sm text-[#887A6D] italic">ยังไม่มีเนื้อหาสำหรับแสดงตัวอย่าง</p>;
   }
   const lines = content.split('\n');
   return (
-    <div className="space-y-2 text-sm text-[#302820] leading-relaxed">
+    <div className="space-y-2 text-sm text-[#342A23] leading-relaxed">
       {lines.map((line, i) => {
         if (line.startsWith('### ')) {
           return <h4 key={i} className="text-base font-semibold pt-2">{line.slice(4)}</h4>;
@@ -50,14 +87,14 @@ const SafeMarkdownPreview: React.FC<{ content: string }> = ({ content }) => {
         if (line.startsWith('- ') || line.startsWith('* ')) {
           return (
             <div key={i} className="flex gap-2 pl-2">
-              <span className="text-[#8B6B52]">•</span>
+              <span className="text-[#795B45]">•</span>
               <span>{line.slice(2)}</span>
             </div>
           );
         }
         if (line.startsWith('> ')) {
           return (
-            <blockquote key={i} className="border-l-2 border-[#B18B6A] pl-3 text-[#6A5D52] italic">
+            <blockquote key={i} className="border-l-2 border-[#B58B68] pl-3 text-[#6A5C50] italic">
               {line.slice(2)}
             </blockquote>
           );
@@ -76,6 +113,8 @@ export const MaterialsAndNotesPage: React.FC = () => {
   const [notes, setNotes] = useState<StudyNote[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState<string>('ทั้งหมด');
+  const [prefs, setPrefs] = useState<NotePrefs>({ pinnedIds: [], categories: {} });
 
   // Editor state
   const [editingNoteId, setEditingNoteId] = useState<string | undefined>(undefined);
@@ -85,6 +124,7 @@ export const MaterialsAndNotesPage: React.FC = () => {
   const [noteTaskId, setNoteTaskId] = useState('');
   const [noteContent, setNoteContent] = useState('');
   const [noteLinks, setNoteLinks] = useState<DriveAttachment[]>([]);
+  const [noteCategory, setNoteCategory] = useState<string>('สรุปบทเรียน');
   const [newLinkUrl, setNewLinkUrl] = useState('');
   const [newLinkName, setNewLinkName] = useState('');
   const [previewMode, setPreviewMode] = useState(false);
@@ -97,6 +137,10 @@ export const MaterialsAndNotesPage: React.FC = () => {
   const activeNoteIdRef = useRef<string | undefined>(undefined);
   const savingInFlightRef = useRef(false);
   const pendingResaveRef = useRef(false);
+
+  useEffect(() => {
+    setPrefs(loadNotePrefs(user?.uid));
+  }, [user?.uid]);
 
   const draftSignature = useMemo(
     () =>
@@ -139,6 +183,31 @@ export const MaterialsAndNotesPage: React.FC = () => {
     };
   }, [user, memberships]);
 
+  const togglePin = (noteId: string) => {
+    setPrefs((prev) => {
+      const exists = prev.pinnedIds.includes(noteId);
+      const next: NotePrefs = {
+        ...prev,
+        pinnedIds: exists ? prev.pinnedIds.filter((id) => id !== noteId) : [noteId, ...prev.pinnedIds],
+      };
+      saveNotePrefs(user?.uid, next);
+      return next;
+    });
+  };
+
+  const setLocalCategory = (noteId: string | undefined, category: string) => {
+    setNoteCategory(category);
+    if (!noteId) return;
+    setPrefs((prev) => {
+      const next: NotePrefs = {
+        ...prev,
+        categories: { ...prev.categories, [noteId]: category },
+      };
+      saveNotePrefs(user?.uid, next);
+      return next;
+    });
+  };
+
   const persistCurrentNote = useCallback(
     async (silent = false) => {
       if (!user || !noteTitle.trim()) return;
@@ -165,6 +234,14 @@ export const MaterialsAndNotesPage: React.FC = () => {
         });
         activeNoteIdRef.current = saved.id;
         setEditingNoteId(saved.id);
+        setPrefs((prev) => {
+          const next: NotePrefs = {
+            ...prev,
+            categories: { ...prev.categories, [saved.id]: noteCategory },
+          };
+          saveNotePrefs(user.uid, next);
+          return next;
+        });
         setNotes((prev) =>
           prev.some((n) => n.id === saved.id)
             ? prev.map((n) => (n.id === saved.id ? saved : n))
@@ -191,10 +268,22 @@ export const MaterialsAndNotesPage: React.FC = () => {
         }
       }
     },
-    [user, noteTitle, noteSubjectId, noteSubject, noteTaskId, noteContent, noteLinks, subjects, homeworkTasks, pushToast]
+    [
+      user,
+      noteTitle,
+      noteSubjectId,
+      noteSubject,
+      noteTaskId,
+      noteContent,
+      noteLinks,
+      noteCategory,
+      subjects,
+      homeworkTasks,
+      pushToast,
+    ]
   );
 
-  // Debounced autosave (1.5s) when editing an existing/titled note
+  // Debounced autosave (1.5s)
   useEffect(() => {
     if (!dirty || !noteTitle.trim() || !user || savingNote) return;
     if (autosaveTimerRef.current) window.clearTimeout(autosaveTimerRef.current);
@@ -206,7 +295,6 @@ export const MaterialsAndNotesPage: React.FC = () => {
     };
   }, [dirty, savingNote, draftSignature, noteTitle, user, persistCurrentNote]);
 
-  // Warn before closing tab with unsaved changes
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
       if (!dirty) return;
@@ -235,6 +323,7 @@ export const MaterialsAndNotesPage: React.FC = () => {
     setNoteTaskId('');
     setNoteContent('');
     setNoteLinks([]);
+    setNoteCategory('สรุปบทเรียน');
     setDirty(false);
     setLastSavedText('');
     setPreviewMode(false);
@@ -250,6 +339,7 @@ export const MaterialsAndNotesPage: React.FC = () => {
     setNoteTaskId(n.linkedTaskId || '');
     setNoteContent(n.content);
     setNoteLinks(n.externalLinks || []);
+    setNoteCategory(prefs.categories[n.id] || 'สรุปบทเรียน');
     setDirty(false);
     setLastSavedText('');
     setPreviewMode(false);
@@ -278,11 +368,20 @@ export const MaterialsAndNotesPage: React.FC = () => {
 
   const filteredNotes = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return notes;
-    return notes.filter((n) =>
-      `${n.title} ${n.subject || ''} ${n.linkedTaskTitle || ''} ${n.content}`.toLowerCase().includes(q)
-    );
-  }, [notes, search]);
+    const list = notes.filter((n) => {
+      const cat = prefs.categories[n.id] || 'สรุปบทเรียน';
+      if (categoryFilter !== 'ทั้งหมด' && cat !== categoryFilter) return false;
+      if (!q) return true;
+      return `${n.title} ${n.subject || ''} ${n.linkedTaskTitle || ''} ${n.content}`
+        .toLowerCase()
+        .includes(q);
+    });
+    return [...list].sort((a, b) => {
+      const ap = prefs.pinnedIds.includes(a.id) ? 1 : 0;
+      const bp = prefs.pinnedIds.includes(b.id) ? 1 : 0;
+      return bp - ap;
+    });
+  }, [notes, search, categoryFilter, prefs]);
 
   const filteredMaterials = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -294,45 +393,72 @@ export const MaterialsAndNotesPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-semibold text-[#302820]">บันทึกส่วนตัว</h2>
-          <p className="text-sm text-[#87796C]">
-            จดสรุปเนื้อหา ผูกกับรายวิชาและการบ้าน รองรับตัวอย่าง Markdown และบันทึกอัตโนมัติ
-          </p>
-        </div>
-
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#EBE4DA]/70">
-          <button
-            type="button"
-            onClick={() => setTab('notes')}
-            className={`px-4 py-1.5 rounded-md text-xs font-medium ${
-              tab === 'notes' ? 'bg-white text-[#302820] shadow-xs' : 'text-[#6A5D52]'
-            }`}
-          >
-            บันทึกส่วนตัว ({notes.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('materials')}
-            className={`px-4 py-1.5 rounded-md text-xs font-medium ${
-              tab === 'materials' ? 'bg-white text-[#302820] shadow-xs' : 'text-[#6A5D52]'
-            }`}
-          >
-            เอกสารจากกลุ่ม ({materials.length})
-          </button>
-        </div>
-      </div>
-
-      <div className="relative max-w-md">
-        <Search className="w-4 h-4 text-[#87796C] absolute left-3 top-1/2 -translate-y-1/2" />
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={tab === 'notes' ? 'ค้นหาหัวข้อ รายวิชา หรือการบ้านที่เชื่อม...' : 'ค้นหาเอกสารจากกลุ่ม...'}
-          className="w-full pl-9 pr-3 py-2 rounded-lg border border-[#E0D7CB] bg-white text-sm focus:border-[#8B6B52] outline-none"
+      {/* Subtle Paper Journal Header */}
+      <section className="relative overflow-hidden rounded-2xl border border-[#E6DED3] bg-[#EEE7DD] min-h-[112px] flex items-center">
+        <SafeImage
+          src="/assets/cafe/cafe_journal_paper.jpg"
+          alt="สมุดกระดาษครีมและดินสอบนโต๊ะไม้ในคาเฟ่ยามเช้า"
+          containerClassName="!absolute inset-0 w-full h-full"
+          className="w-full h-full object-cover object-center"
+          overlayClassName="absolute inset-0 bg-gradient-to-r from-[#FFFEFB]/95 via-[#FFFEFB]/88 to-[#FFFEFB]/55"
         />
+        <div className="relative z-10 w-full px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 className="text-2xl font-semibold text-[#342A23] tracking-tight">สมุดบันทึกส่วนตัว</h2>
+            <p className="text-sm text-[#6A5C50] mt-0.5">
+              จดสรุปเนื้อหา ผูกกับรายวิชาและการบ้าน พร้อมบันทึกอัตโนมัติในพื้นที่กระดาษอ่านสบายตา
+            </p>
+          </div>
+          <div className="flex items-center gap-1 p-1 rounded-[10px] bg-[#EEE7DD]/90 border border-[#E6DED3] shrink-0">
+            <button
+              type="button"
+              onClick={() => setTab('notes')}
+              className={`cafe-press px-3.5 py-1.5 rounded-[8px] text-xs font-medium whitespace-nowrap ${
+                tab === 'notes' ? 'bg-[#FFFEFB] text-[#342A23] shadow-xs' : 'text-[#6A5C50]'
+              }`}
+            >
+              บันทึกส่วนตัว ({notes.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('materials')}
+              className={`cafe-press px-3.5 py-1.5 rounded-[8px] text-xs font-medium whitespace-nowrap ${
+                tab === 'materials' ? 'bg-[#FFFEFB] text-[#342A23] shadow-xs' : 'text-[#6A5C50]'
+              }`}
+            >
+              เอกสารจากกลุ่ม ({materials.length})
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <SearchField
+          value={search}
+          onChange={setSearch}
+          placeholder={
+            tab === 'notes' ? 'ค้นหาหัวข้อ รายวิชา หรือการบ้านที่เชื่อม...' : 'ค้นหาเอกสารจากกลุ่ม...'
+          }
+          className="w-full md:max-w-sm"
+        />
+        {tab === 'notes' && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {NOTE_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategoryFilter(cat)}
+                className={`cafe-press px-3 py-1.5 rounded-[8px] text-xs font-medium border ${
+                  categoryFilter === cat
+                    ? 'bg-[#795B45] text-[#FFFEFB] border-[#795B45]'
+                    : 'bg-[#FFFEFB] border-[#E6DED3] text-[#6A5C50] hover:bg-[#FAF6F0]'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {loading ? (
@@ -340,67 +466,87 @@ export const MaterialsAndNotesPage: React.FC = () => {
       ) : tab === 'notes' ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div className="lg:col-span-4 space-y-3">
-            <button
-              type="button"
-              onClick={() => guardSwitch(applyNewNote)}
-              className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F]"
-            >
+            <PrimaryButton onClick={() => guardSwitch(applyNewNote)} className="w-full">
               <Plus className="w-4 h-4" />
               สร้างบันทึกใหม่
-            </button>
+            </PrimaryButton>
 
-            <div className="bg-white border border-[#E0D7CB] rounded-2xl divide-y divide-[#F5F1EA] max-h-[520px] overflow-y-auto">
+            <div className="cafe-card divide-y divide-[#F5F1EA] max-h-[540px] overflow-y-auto">
               {filteredNotes.length === 0 ? (
-                <div className="p-6 text-center text-xs text-[#87796C]">
-                  <NotebookPen className="w-6 h-6 mx-auto mb-2 text-[#B18B6A]" />
-                  ยังไม่มีบันทึกส่วนตัวที่เก็บไว้
+                <div className="p-6 text-center text-xs text-[#887A6D]">
+                  <NotebookPen className="w-6 h-6 mx-auto mb-2 text-[#B58B68]" />
+                  ยังไม่มีบันทึกในหมวดนี้
                 </div>
               ) : (
-                filteredNotes.map((n) => (
-                  <div
-                    key={n.id}
-                    className={`p-4 flex items-start justify-between gap-2 transition-colors ${
-                      editingNoteId === n.id ? 'bg-[#FBF6EE]' : 'hover:bg-[#FAF7F2]'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => guardSwitch(() => applySelectNote(n))}
-                      className="text-left min-w-0 flex-1"
+                filteredNotes.map((n) => {
+                  const pinned = prefs.pinnedIds.includes(n.id);
+                  const cat = prefs.categories[n.id] || 'สรุปบทเรียน';
+                  return (
+                    <div
+                      key={n.id}
+                      className={`p-4 flex items-start justify-between gap-2 transition-colors ${
+                        editingNoteId === n.id ? 'bg-[#FBF6EE]' : 'hover:bg-[#FAF6F0]'
+                      }`}
                     >
-                      <p className="text-sm font-semibold text-[#302820] truncate">{n.title}</p>
-                      <p className="text-xs text-[#87796C] truncate tabular-nums mt-0.5">
-                        {n.subject ? `${n.subject} · ` : ''}
-                        {formatThaiDate(n.updatedAt)}
-                      </p>
-                      {n.linkedTaskTitle && (
-                        <p className="text-[11px] text-[#8B6B52] truncate mt-0.5">
-                          เชื่อมงาน: {n.linkedTaskTitle}
+                      <button
+                        type="button"
+                        onClick={() => guardSwitch(() => applySelectNote(n))}
+                        className="text-left min-w-0 flex-1"
+                      >
+                        <div className="flex items-center gap-1.5">
+                          {pinned && (
+                            <Pin className="w-3 h-3 text-[#795B45] shrink-0 fill-[#795B45]/25" />
+                          )}
+                          <p className="text-sm font-semibold text-[#342A23] truncate">{n.title}</p>
+                        </div>
+                        <p className="text-xs text-[#887A6D] truncate tabular-nums mt-0.5">
+                          {n.subject ? `${n.subject} · ` : ''}
+                          {cat} · {formatThaiDate(n.updatedAt)}
                         </p>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        if (!user) return;
-                        try {
-                          await deleteNote(user.uid, n.id);
-                          setNotes((prev) => prev.filter((item) => item.id !== n.id));
-                          if (activeNoteIdRef.current === n.id) applyNewNote();
-                          pushToast('ลบบันทึกเรียบร้อยแล้ว', 'success');
-                        } catch (err) {
-                          pushToast(getThaiErrorMessage(err), 'error');
-                        }
-                      }}
-                      aria-label={`ลบบันทึก ${n.title}`}
-                      className="text-[#87796C] hover:text-[#9B4B44] shrink-0"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))
+                        {n.linkedTaskTitle && (
+                          <p className="text-[11px] text-[#795B45] truncate mt-0.5">
+                            เชื่อมงาน: {n.linkedTaskTitle}
+                          </p>
+                        )}
+                      </button>
+                      <div className="flex items-center gap-0.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => togglePin(n.id)}
+                          aria-label={pinned ? `เลิกปักหมุด ${n.title}` : `ปักหมุด ${n.title}`}
+                          className={`p-1 rounded-md transition-colors ${
+                            pinned ? 'text-[#795B45]' : 'text-[#887A6D] hover:text-[#795B45]'
+                          }`}
+                        >
+                          <Pin className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (!user) return;
+                            try {
+                              await deleteNote(user.uid, n.id);
+                              setNotes((prev) => prev.filter((item) => item.id !== n.id));
+                              if (activeNoteIdRef.current === n.id) applyNewNote();
+                              pushToast('ลบบันทึกเรียบร้อยแล้ว', 'success');
+                            } catch (err) {
+                              pushToast(getThaiErrorMessage(err), 'error');
+                            }
+                          }}
+                          aria-label={`ลบบันทึก ${n.title}`}
+                          className="p-1 rounded-md text-[#887A6D] hover:text-[#B66D62]"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
               )}
             </div>
+            <p className="text-[11px] text-[#887A6D] px-1">
+              * การปักหมุดและหมวดบันทึกจัดเก็บเฉพาะอุปกรณ์นี้ เพื่อรักษาความเข้ากันได้ของข้อมูลคลาวด์
+            </p>
           </div>
 
           <form
@@ -408,22 +554,22 @@ export const MaterialsAndNotesPage: React.FC = () => {
               e.preventDefault();
               void persistCurrentNote(false);
             }}
-            className="lg:col-span-8 bg-white border border-[#E0D7CB] rounded-2xl p-6 space-y-4"
+            className="lg:col-span-8 cafe-card paper-surface p-5 sm:p-6 space-y-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs text-[#87796C]">
+              <div className="text-xs text-[#887A6D]">
                 {savingNote
                   ? 'กำลังบันทึก...'
                   : dirty
                   ? 'มีการเปลี่ยนแปลงที่ยังไม่บันทึก (ระบบจะบันทึกอัตโนมัติ)'
                   : lastSavedText || 'พร้อมเขียนบันทึก'}
               </div>
-              <div className="flex items-center gap-1 p-1 rounded-lg bg-[#F5F1EA]">
+              <div className="flex items-center gap-1 p-1 rounded-[10px] bg-[#F5F1EA]">
                 <button
                   type="button"
                   onClick={() => setPreviewMode(false)}
-                  className={`inline-flex items-center gap-1 px-3 py-1 rounded-md text-xs font-medium ${
-                    !previewMode ? 'bg-white text-[#302820] shadow-xs' : 'text-[#87796C]'
+                  className={`cafe-press inline-flex items-center gap-1 px-3 py-1 rounded-[8px] text-xs font-medium ${
+                    !previewMode ? 'bg-[#FFFEFB] text-[#342A23] shadow-xs' : 'text-[#887A6D]'
                   }`}
                 >
                   <Pencil className="w-3 h-3" />
@@ -432,8 +578,8 @@ export const MaterialsAndNotesPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setPreviewMode(true)}
-                  className={`inline-flex items-center gap-1 px-3 py-1 rounded-md text-xs font-medium ${
-                    previewMode ? 'bg-white text-[#302820] shadow-xs' : 'text-[#87796C]'
+                  className={`cafe-press inline-flex items-center gap-1 px-3 py-1 rounded-[8px] text-xs font-medium ${
+                    previewMode ? 'bg-[#FFFEFB] text-[#342A23] shadow-xs' : 'text-[#887A6D]'
                   }`}
                 >
                   <Eye className="w-3 h-3" />
@@ -450,10 +596,23 @@ export const MaterialsAndNotesPage: React.FC = () => {
                 setDirty(true);
               }}
               placeholder="หัวข้อบันทึก..."
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-base font-semibold text-[#302820] focus:border-[#8B6B52] outline-none"
+              className="w-full px-3.5 py-2.5 rounded-[10px] border border-[#E6DED3] bg-[#FFFEFB] text-base font-semibold text-[#342A23] placeholder:text-[#887A6D]/60 focus:border-[#795B45] outline-none"
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <select
+                value={noteCategory}
+                onChange={(e) => setLocalCategory(editingNoteId, e.target.value)}
+                aria-label="หมวดบันทึก"
+                className="px-3 py-2 rounded-[10px] border border-[#E6DED3] bg-[#FFFEFB] text-sm focus:border-[#795B45] outline-none"
+              >
+                {NOTE_CATEGORIES.filter((c) => c !== 'ทั้งหมด').map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+
               <select
                 value={noteSubjectId}
                 onChange={(e) => {
@@ -464,9 +623,9 @@ export const MaterialsAndNotesPage: React.FC = () => {
                   setDirty(true);
                 }}
                 aria-label="เลือกรายวิชา"
-                className="px-3 py-2 rounded-lg border border-[#E0D7CB] bg-white text-sm"
+                className="px-3 py-2 rounded-[10px] border border-[#E6DED3] bg-[#FFFEFB] text-sm focus:border-[#795B45] outline-none"
               >
-                <option value="">เชื่อมกับรายวิชา (ไม่บังคับ)</option>
+                <option value="">เชื่อมรายวิชา (ไม่บังคับ)</option>
                 {subjects.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
@@ -481,9 +640,9 @@ export const MaterialsAndNotesPage: React.FC = () => {
                   setDirty(true);
                 }}
                 aria-label="เชื่อมกับรายการการบ้าน"
-                className="px-3 py-2 rounded-lg border border-[#E0D7CB] bg-white text-sm"
+                className="px-3 py-2 rounded-[10px] border border-[#E6DED3] bg-[#FFFEFB] text-sm focus:border-[#795B45] outline-none"
               >
-                <option value="">เชื่อมกับการบ้าน (ไม่บังคับ)</option>
+                <option value="">เชื่อมการบ้าน (ไม่บังคับ)</option>
                 {homeworkTasks.slice(0, 60).map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.title}
@@ -493,7 +652,7 @@ export const MaterialsAndNotesPage: React.FC = () => {
             </div>
 
             {previewMode ? (
-              <div className="min-h-[260px] p-4 rounded-xl border border-[#EBE4DA] bg-[#FAF7F2]">
+              <div className="min-h-[270px] p-5 rounded-xl border border-[#EEE7DD] bg-[#FAF6F0]/70">
                 <SafeMarkdownPreview content={noteContent} />
               </div>
             ) : (
@@ -505,14 +664,14 @@ export const MaterialsAndNotesPage: React.FC = () => {
                   setDirty(true);
                 }}
                 placeholder="จดสรุปเนื้อหา สูตรสำคัญ รองรับหัวข้อ (#, ##), รายการ (-) และข้อความอ้างอิง (>)"
-                className="w-full px-4 py-3 rounded-xl border border-[#E0D7CB] text-sm leading-relaxed focus:border-[#8B6B52] outline-none resize-y"
+                className="w-full px-4 py-3.5 rounded-xl border border-[#E6DED3] bg-[#FFFEFB] text-sm leading-relaxed focus:border-[#795B45] outline-none resize-y"
               />
             )}
 
             {/* External / Google Drive Links */}
             <div className="space-y-2 pt-2 border-t border-[#F5F1EA]">
-              <p className="text-xs font-medium text-[#302820] inline-flex items-center gap-1.5">
-                <Link2 className="w-3.5 h-3.5 text-[#8B6B52]" />
+              <p className="text-xs font-medium text-[#342A23] inline-flex items-center gap-1.5">
+                <Link2 className="w-3.5 h-3.5 text-[#795B45]" />
                 ลิงก์อ้างอิง / Google Drive ({noteLinks.length}/8)
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
@@ -520,18 +679,18 @@ export const MaterialsAndNotesPage: React.FC = () => {
                   value={newLinkName}
                   onChange={(e) => setNewLinkName(e.target.value)}
                   placeholder="ชื่อลิงก์"
-                  className="sm:col-span-4 px-3 py-2 rounded-lg border border-[#E0D7CB] text-xs"
+                  className="sm:col-span-4 px-3 py-2 rounded-[10px] border border-[#E6DED3] bg-[#FFFEFB] text-xs focus:border-[#795B45] outline-none"
                 />
                 <input
                   value={newLinkUrl}
                   onChange={(e) => setNewLinkUrl(e.target.value)}
                   placeholder="วาง URL เอกสารหรือ Drive"
-                  className="sm:col-span-6 px-3 py-2 rounded-lg border border-[#E0D7CB] text-xs"
+                  className="sm:col-span-6 px-3 py-2 rounded-[10px] border border-[#E6DED3] bg-[#FFFEFB] text-xs focus:border-[#795B45] outline-none"
                 />
                 <button
                   type="button"
                   onClick={handleAddExternalLink}
-                  className="sm:col-span-2 px-3 py-2 rounded-lg bg-[#EBE4DA] text-xs font-medium text-[#302820] hover:bg-[#E0D7CB]"
+                  className="cafe-press sm:col-span-2 px-3 py-2 rounded-[10px] bg-[#EEE7DD] text-xs font-medium text-[#342A23] hover:bg-[#E6DED3]"
                 >
                   เพิ่มลิงก์
                 </button>
@@ -541,20 +700,20 @@ export const MaterialsAndNotesPage: React.FC = () => {
                   {noteLinks.map((l, idx) => (
                     <li
                       key={`${l.url}-${idx}`}
-                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#FAF7F2] border border-[#EBE4DA] text-xs"
+                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-[10px] bg-[#FAF6F0] border border-[#EEE7DD] text-xs"
                     >
                       {isSafeHttpUrl(l.url) ? (
                         <a
                           href={l.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-[#8B6B52] hover:underline truncate"
+                          className="inline-flex items-center gap-1.5 text-[#795B45] hover:underline truncate"
                         >
                           <ExternalLink className="w-3 h-3 shrink-0" />
                           <span className="truncate">{l.name}</span>
                         </a>
                       ) : (
-                        <span className="truncate text-[#87796C]">{l.name}</span>
+                        <span className="truncate text-[#887A6D]">{l.name}</span>
                       )}
                       <button
                         type="button"
@@ -562,7 +721,7 @@ export const MaterialsAndNotesPage: React.FC = () => {
                           setNoteLinks((prev) => prev.filter((_, i) => i !== idx));
                           setDirty(true);
                         }}
-                        className="text-[#87796C] hover:text-[#9B4B44]"
+                        className="text-[#887A6D] hover:text-[#B66D62]"
                       >
                         ลบ
                       </button>
@@ -573,14 +732,9 @@ export const MaterialsAndNotesPage: React.FC = () => {
             </div>
 
             <div className="flex justify-end">
-              <button
-                type="submit"
-                disabled={savingNote || !noteTitle.trim()}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F] disabled:opacity-50"
-              >
-                {savingNote && <Loader2 className="w-4 h-4 animate-spin" />}
+              <PrimaryButton type="submit" loading={savingNote} disabled={!noteTitle.trim()}>
                 บันทึกทันที
-              </button>
+              </PrimaryButton>
             </div>
           </form>
         </div>
@@ -593,24 +747,26 @@ export const MaterialsAndNotesPage: React.FC = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredMaterials.map((m) => (
-            <div key={m.id} className="bg-white border border-[#E0D7CB] rounded-xl p-5 space-y-2.5">
+            <div key={m.id} className="cafe-card cafe-card-interactive p-5 space-y-2.5">
               <div className="flex items-start gap-2.5">
-                <FolderOpen className="w-5 h-5 text-[#8B6B52] shrink-0 mt-0.5" />
+                <FolderOpen className="w-5 h-5 text-[#795B45] shrink-0 mt-0.5" />
                 <div className="min-w-0">
-                  <p className="text-xs text-[#8B6B52] font-medium truncate">
+                  <p className="text-xs text-[#795B45] font-medium truncate">
                     {m.classroomName} · {MATERIAL_CATEGORY_LABELS_TH[m.category]}
                   </p>
-                  <h3 className="text-sm font-semibold text-[#302820] truncate">{m.title}</h3>
+                  <h3 className="text-sm font-semibold text-[#342A23] truncate">{m.title}</h3>
                 </div>
               </div>
-              {m.description && <p className="text-xs text-[#87796C] line-clamp-2">{m.description}</p>}
+              {m.description && (
+                <p className="text-xs text-[#887A6D] line-clamp-2">{m.description}</p>
+              )}
               <div className="pt-2 border-t border-[#F5F1EA] flex items-center justify-between text-xs">
-                <span className="text-[#87796C] tabular-nums">{formatThaiDate(m.createdAt)}</span>
+                <span className="text-[#887A6D] tabular-nums">{formatThaiDate(m.createdAt)}</span>
                 <a
                   href={m.webViewLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-medium text-[#8B6B52] hover:underline"
+                  className="inline-flex items-center gap-1 font-medium text-[#795B45] hover:underline"
                 >
                   เปิดเอกสาร
                   <ExternalLink className="w-3.5 h-3.5" />

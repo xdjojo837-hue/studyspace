@@ -43,7 +43,7 @@ service cloud.firestore {
     function isValidSafeUrl(val, maxLen) {
       return val is string
         && val.size() <= maxLen
-        && (val == '' || val.matches('^https://.*') || val.matches('^http://.*') || val.matches('^/src/assets/.*'));
+        && (val == '' || val.matches('^https://.*') || val.matches('^http://.*') || val.matches('^/assets/.*') || val.matches('^/src/assets/.*'));
     }
 
     function isValidOptSafeUrl(data, key, maxLen) {

@@ -54,9 +54,9 @@ import { useApp } from '../../contexts/AppContext';
 import { getThaiErrorMessage } from '../../services/firebase/config';
 
 const PRIORITY_COLOR: Record<AssignmentPriority, string> = {
-  high: 'text-[#9B4B44]',
-  medium: 'text-[#A27136]',
-  low: 'text-[#4F7259]',
+  high: 'text-[#B66D62]',
+  medium: 'text-[#B68B50]',
+  low: 'text-[#71866C]',
 };
 
 const SharedTaskCommentsPanel: React.FC<{
@@ -165,9 +165,9 @@ const SharedTaskCommentsPanel: React.FC<{
   return (
     <div className="pt-3 mt-3 border-t border-[#F5F1EA] space-y-3">
       {loading ? (
-        <p className="text-xs text-[#87796C]">กำลังโหลดความคิดเห็น...</p>
+        <p className="text-xs text-[#887A6D]">กำลังโหลดความคิดเห็น...</p>
       ) : orderedComments.length === 0 ? (
-        <p className="text-xs text-[#87796C]">ยังไม่มีความคิดเห็น เริ่มพูดคุยกับเพื่อนในกลุ่มได้เลย</p>
+        <p className="text-xs text-[#887A6D]">ยังไม่มีความคิดเห็น เริ่มพูดคุยกับเพื่อนในกลุ่มได้เลย</p>
       ) : (
         <ul className="space-y-2">
           {orderedComments.map(({ comment, isReply, parentAuthor }) => {
@@ -177,18 +177,18 @@ const SharedTaskCommentsPanel: React.FC<{
             return (
               <li
                 key={comment.id}
-                className={`p-3 rounded-xl bg-[#FAF7F2] border border-[#EBE4DA] text-sm space-y-1.5 ${
+                className={`p-3 rounded-xl bg-[#FAF6F0] border border-[#EEE7DD] text-sm space-y-1.5 ${
                   isReply ? 'ml-5 sm:ml-7' : ''
                 }`}
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#87796C]">
-                  <span className="font-medium text-[#302820]">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#887A6D]">
+                  <span className="font-medium text-[#342A23]">
                     {comment.authorName}
                     {isOwn ? ' (คุณ)' : ''}
                     {isReply && parentAuthor && (
-                      <span className="font-normal text-[#87796C]"> · ตอบกลับ {parentAuthor}</span>
+                      <span className="font-normal text-[#887A6D]"> · ตอบกลับ {parentAuthor}</span>
                     )}
-                    <span className="font-normal text-[#87796C] tabular-nums">
+                    <span className="font-normal text-[#887A6D] tabular-nums">
                       {' '}
                       · {formatThaiDateTime(comment.createdAt)}
                     </span>
@@ -198,7 +198,7 @@ const SharedTaskCommentsPanel: React.FC<{
                       <button
                         type="button"
                         onClick={() => setReplyTo(comment)}
-                        className="inline-flex items-center gap-1 text-[#8B6B52] hover:underline"
+                        className="inline-flex items-center gap-1 text-[#795B45] hover:underline"
                       >
                         <Reply className="w-3 h-3" />
                         ตอบกลับ
@@ -212,7 +212,7 @@ const SharedTaskCommentsPanel: React.FC<{
                           setEditText(comment.content);
                         }}
                         aria-label="แก้ไขความคิดเห็น"
-                        className="hover:text-[#302820]"
+                        className="hover:text-[#342A23]"
                       >
                         <Pencil className="w-3 h-3" />
                       </button>
@@ -222,7 +222,7 @@ const SharedTaskCommentsPanel: React.FC<{
                         type="button"
                         onClick={() => void handleDelete(comment.id)}
                         aria-label="ลบความคิดเห็น"
-                        className="hover:text-[#9B4B44]"
+                        className="hover:text-[#B66D62]"
                       >
                         <Trash2 className="w-3 h-3" />
                       </button>
@@ -237,14 +237,14 @@ const SharedTaskCommentsPanel: React.FC<{
                       value={editText}
                       onChange={(e) => setEditText(e.target.value)}
                       maxLength={2000}
-                      className="flex-1 px-3 py-1.5 rounded-lg border border-[#D9CFC2] bg-white text-sm text-[#302820] focus:border-[#8B6B52] outline-none"
+                      className="flex-1 px-3 py-1.5 rounded-lg border border-[#D9CFC2] bg-white text-sm text-[#342A23] focus:border-[#795B45] outline-none"
                     />
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         disabled={savingEdit || !editText.trim()}
                         onClick={() => void handleSaveEdit(comment.id)}
-                        className="px-3 py-1.5 rounded-lg bg-[#8B6B52] text-white text-xs font-medium hover:bg-[#74563F] disabled:opacity-50"
+                        className="px-3 py-1.5 rounded-lg bg-[#795B45] text-white text-xs font-medium hover:bg-[#453326] disabled:opacity-50"
                       >
                         บันทึก
                       </button>
@@ -254,14 +254,14 @@ const SharedTaskCommentsPanel: React.FC<{
                           setEditingId(null);
                           setEditText('');
                         }}
-                        className="px-2.5 py-1.5 rounded-lg border border-[#E0D7CB] text-xs text-[#87796C] hover:bg-white"
+                        className="px-2.5 py-1.5 rounded-lg border border-[#E6DED3] text-xs text-[#887A6D] hover:bg-white"
                       >
                         ยกเลิก
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <p className="text-[#302820] whitespace-pre-wrap leading-relaxed">{comment.content}</p>
+                  <p className="text-[#342A23] whitespace-pre-wrap leading-relaxed">{comment.content}</p>
                 )}
               </li>
             );
@@ -271,7 +271,7 @@ const SharedTaskCommentsPanel: React.FC<{
 
       <form onSubmit={handleAdd} className="space-y-1.5">
         {replyTo && (
-          <div className="flex items-center justify-between text-xs text-[#8B6B52]">
+          <div className="flex items-center justify-between text-xs text-[#795B45]">
             <span>กำลังตอบกลับ {replyTo.authorName}</span>
             <button
               type="button"
@@ -290,12 +290,12 @@ const SharedTaskCommentsPanel: React.FC<{
             onChange={(e) => setText(e.target.value)}
             maxLength={2000}
             placeholder="เขียนข้อความหรือคำถามเกี่ยวกับงานนี้..."
-            className="flex-1 px-3 py-2 rounded-lg border border-[#E0D7CB] bg-white text-sm text-[#302820] focus:border-[#8B6B52] outline-none"
+            className="flex-1 px-3 py-2 rounded-lg border border-[#E6DED3] bg-white text-sm text-[#342A23] focus:border-[#795B45] outline-none"
           />
           <button
             type="submit"
             disabled={sending || !text.trim()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#8B6B52] text-white text-xs font-medium hover:bg-[#74563F] disabled:opacity-50 shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#795B45] text-white text-xs font-medium hover:bg-[#453326] disabled:opacity-50 shrink-0"
           >
             <Send className="w-3.5 h-3.5" />
             ส่ง
@@ -460,15 +460,15 @@ export const GroupSharedTasksTab: React.FC<{
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h3 className="text-lg font-semibold text-[#302820]">งานแชร์ในกลุ่ม</h3>
-          <p className="text-xs text-[#87796C]">
+          <h3 className="text-lg font-semibold text-[#342A23]">งานแชร์ในกลุ่ม</h3>
+          <p className="text-xs text-[#887A6D]">
             ช่วยกันติดตามการบ้านและโปรเจกต์ของกลุ่ม ติ๊ก &quot;ฉันทำเสร็จแล้ว&quot; และพูดคุยแบบเรียลไทม์
           </p>
         </div>
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F] whitespace-nowrap shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#795B45] text-white text-sm font-medium hover:bg-[#453326] whitespace-nowrap shrink-0"
         >
           <Plus className="w-4 h-4" />
           เพิ่มงานแชร์
@@ -477,7 +477,7 @@ export const GroupSharedTasksTab: React.FC<{
 
       {/* Filter Tabs */}
       {tasks.length > 0 && (
-        <div className="flex items-center gap-1 border-b border-[#EBE4DA]">
+        <div className="flex items-center gap-1 border-b border-[#EEE7DD]">
           {(
             [
               { id: 'all', label: `ทั้งหมด (${tasks.length})` },
@@ -501,8 +501,8 @@ export const GroupSharedTasksTab: React.FC<{
               onClick={() => setFilterMode(f.id)}
               className={`px-3 py-2 text-xs font-medium border-b-2 transition-colors whitespace-nowrap ${
                 filterMode === f.id
-                  ? 'border-[#8B6B52] text-[#302820]'
-                  : 'border-transparent text-[#87796C] hover:text-[#302820]'
+                  ? 'border-[#795B45] text-[#342A23]'
+                  : 'border-transparent text-[#887A6D] hover:text-[#342A23]'
               }`}
             >
               {f.label}
@@ -522,7 +522,7 @@ export const GroupSharedTasksTab: React.FC<{
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F]"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#795B45] text-white text-sm font-medium hover:bg-[#453326]"
             >
               <Plus className="w-4 h-4" />
               เพิ่มงานแชร์แรก
@@ -530,7 +530,7 @@ export const GroupSharedTasksTab: React.FC<{
           }
         />
       ) : filteredTasks.length === 0 ? (
-        <div className="bg-white border border-[#E0D7CB] rounded-2xl p-8 text-center text-sm text-[#87796C]">
+        <div className="bg-white border border-[#E6DED3] rounded-2xl p-8 text-center text-sm text-[#887A6D]">
           ไม่มีรายการในตัวกรองนี้
         </div>
       ) : (
@@ -551,7 +551,7 @@ export const GroupSharedTasksTab: React.FC<{
               <article
                 key={task.id}
                 className={`bg-white border rounded-2xl p-5 space-y-3 transition-colors ${
-                  doneByMe ? 'border-[#C7DBC9]' : 'border-[#E0D7CB]'
+                  doneByMe ? 'border-[#C7DBC9]' : 'border-[#E6DED3]'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -562,7 +562,7 @@ export const GroupSharedTasksTab: React.FC<{
                       onClick={() => void handleToggleMe(task)}
                       aria-label={doneByMe ? 'ยกเลิกสถานะทำเสร็จแล้ว' : 'ทำเครื่องหมายว่าฉันทำเสร็จแล้ว'}
                       className={`mt-0.5 shrink-0 transition-colors disabled:opacity-50 ${
-                        doneByMe ? 'text-[#4F7259]' : 'text-[#87796C] hover:text-[#8B6B52]'
+                        doneByMe ? 'text-[#71866C]' : 'text-[#887A6D] hover:text-[#795B45]'
                       }`}
                     >
                       {doneByMe ? (
@@ -572,9 +572,9 @@ export const GroupSharedTasksTab: React.FC<{
                       )}
                     </button>
                     <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#87796C]">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#887A6D]">
                         {task.subjectName && (
-                          <span className="font-medium text-[#8B6B52]">{task.subjectName}</span>
+                          <span className="font-medium text-[#795B45]">{task.subjectName}</span>
                         )}
                         <span>{HOMEWORK_CATEGORY_LABELS_TH[task.category || 'homework']}</span>
                         <span>·</span>
@@ -586,7 +586,7 @@ export const GroupSharedTasksTab: React.FC<{
                       </div>
                       <h4
                         className={`text-base font-semibold leading-snug ${
-                          doneByMe ? 'text-[#87796C] line-through' : 'text-[#302820]'
+                          doneByMe ? 'text-[#887A6D] line-through' : 'text-[#342A23]'
                         }`}
                       >
                         {task.title}
@@ -600,7 +600,7 @@ export const GroupSharedTasksTab: React.FC<{
                         type="button"
                         onClick={() => openEditModal(task)}
                         aria-label={`แก้ไขงานแชร์ ${task.title}`}
-                        className="p-2 rounded-lg text-[#87796C] hover:bg-[#F5F1EA] hover:text-[#302820]"
+                        className="p-2 rounded-lg text-[#887A6D] hover:bg-[#F5F1EA] hover:text-[#342A23]"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
@@ -608,7 +608,7 @@ export const GroupSharedTasksTab: React.FC<{
                         type="button"
                         onClick={() => setDeleteTarget(task)}
                         aria-label={`ลบงานแชร์ ${task.title}`}
-                        className="p-2 rounded-lg text-[#87796C] hover:bg-[#F9ECEA] hover:text-[#9B4B44]"
+                        className="p-2 rounded-lg text-[#887A6D] hover:bg-[#F9ECEA] hover:text-[#B66D62]"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -635,7 +635,7 @@ export const GroupSharedTasksTab: React.FC<{
                       {task.dueAt && (
                         <span
                           className={`inline-flex items-center gap-1 tabular-nums font-medium ${
-                            overdue ? 'text-[#9B4B44]' : 'text-[#87796C]'
+                            overdue ? 'text-[#B66D62]' : 'text-[#887A6D]'
                           }`}
                         >
                           <CalendarClock className="w-3.5 h-3.5" />
@@ -643,8 +643,8 @@ export const GroupSharedTasksTab: React.FC<{
                           {formatThaiDateTime(task.dueAt)}
                         </span>
                       )}
-                      <span className="inline-flex items-center gap-1 text-[#87796C] tabular-nums">
-                        <Users className="w-3.5 h-3.5 text-[#8B6B52]" />
+                      <span className="inline-flex items-center gap-1 text-[#887A6D] tabular-nums">
+                        <Users className="w-3.5 h-3.5 text-[#795B45]" />
                         เพื่อนทำเสร็จแล้ว {doneByIds.length} / {totalMembers} คน
                       </span>
                     </div>
@@ -655,21 +655,21 @@ export const GroupSharedTasksTab: React.FC<{
                       className={`px-3 py-1 rounded-lg border text-xs font-medium transition-colors ${
                         doneByMe
                           ? 'border-[#C7DBC9] bg-[#F2F7F3] text-[#3B5A43] hover:bg-[#E7F0E9]'
-                          : 'border-[#D9CFC2] bg-white text-[#302820] hover:bg-[#FAF7F2]'
+                          : 'border-[#D9CFC2] bg-white text-[#342A23] hover:bg-[#FAF6F0]'
                       }`}
                     >
                       {doneByMe ? 'ฉันทำเสร็จแล้ว ✓' : 'ทำเสร็จแล้ว'}
                     </button>
                   </div>
 
-                  <div className="h-1.5 w-full rounded-full bg-[#EBE4DA] overflow-hidden">
+                  <div className="h-1.5 w-full rounded-full bg-[#EEE7DD] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[#4F7259] transition-all duration-300"
+                      className="h-full rounded-full bg-[#71866C] transition-all duration-300"
                       style={{ width: `${progressPct}%` }}
                     />
                   </div>
                   {doneNames.length > 0 && (
-                    <p className="text-[11px] text-[#87796C]">
+                    <p className="text-[11px] text-[#887A6D]">
                       เสร็จแล้ว: {doneNames.join(', ')}
                       {doneByIds.length > doneNames.length ? ` และอีก ${doneByIds.length - doneNames.length} คน` : ''}
                     </p>
@@ -681,7 +681,7 @@ export const GroupSharedTasksTab: React.FC<{
                   <button
                     type="button"
                     onClick={() => setExpandedCommentsId(commentsOpen ? null : task.id)}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#8B6B52] hover:underline"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#795B45] hover:underline"
                   >
                     <MessageSquare className="w-3.5 h-3.5" />
                     {commentsOpen ? 'ซ่อนความคิดเห็น' : 'พูดคุยและแสดงความคิดเห็น (เรียลไทม์)'}
@@ -713,7 +713,7 @@ export const GroupSharedTasksTab: React.FC<{
       >
         <form onSubmit={handleSave} className="space-y-4">
           <div className="space-y-1.5">
-            <label htmlFor="shw-title" className="block text-sm font-medium text-[#302820]">
+            <label htmlFor="shw-title" className="block text-sm font-medium text-[#342A23]">
               ชื่องาน *
             </label>
             <input
@@ -723,13 +723,13 @@ export const GroupSharedTasksTab: React.FC<{
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="เช่น สรุปเนื้อหาบทที่ 4 สำหรับนำเสนองานกลุ่ม"
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm text-[#302820] focus:border-[#8B6B52] outline-none"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm text-[#342A23] focus:border-[#795B45] outline-none"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="shw-subject" className="block text-sm font-medium text-[#302820]">
+              <label htmlFor="shw-subject" className="block text-sm font-medium text-[#342A23]">
                 รายวิชา / หัวข้อ
               </label>
               <input
@@ -738,19 +738,19 @@ export const GroupSharedTasksTab: React.FC<{
                 value={subjectName}
                 onChange={(e) => setSubjectName(e.target.value)}
                 placeholder="เช่น วิทยาศาสตร์"
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm text-[#302820] focus:border-[#8B6B52] outline-none"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm text-[#342A23] focus:border-[#795B45] outline-none"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="shw-category" className="block text-sm font-medium text-[#302820]">
+              <label htmlFor="shw-category" className="block text-sm font-medium text-[#342A23]">
                 ประเภทงาน
               </label>
               <select
                 id="shw-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value as HomeworkCategory)}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] bg-white text-sm text-[#302820]"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] bg-white text-sm text-[#342A23]"
               >
                 {Object.entries(HOMEWORK_CATEGORY_LABELS_TH).map(([k, v]) => (
                   <option key={k} value={k}>
@@ -761,7 +761,7 @@ export const GroupSharedTasksTab: React.FC<{
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="shw-due" className="block text-sm font-medium text-[#302820]">
+              <label htmlFor="shw-due" className="block text-sm font-medium text-[#342A23]">
                 กำหนดส่ง (เวลาไทย)
               </label>
               <input
@@ -769,19 +769,19 @@ export const GroupSharedTasksTab: React.FC<{
                 type="datetime-local"
                 value={dueDateStr}
                 onChange={(e) => setDueDateStr(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm text-[#302820]"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm text-[#342A23]"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="shw-priority" className="block text-sm font-medium text-[#302820]">
+              <label htmlFor="shw-priority" className="block text-sm font-medium text-[#342A23]">
                 ความสำคัญ
               </label>
               <select
                 id="shw-priority"
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as AssignmentPriority)}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] bg-white text-sm text-[#302820]"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] bg-white text-sm text-[#342A23]"
               >
                 {Object.entries(PRIORITY_LABELS_TH).map(([k, v]) => (
                   <option key={k} value={k}>
@@ -793,7 +793,7 @@ export const GroupSharedTasksTab: React.FC<{
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="shw-desc" className="block text-sm font-medium text-[#302820]">
+            <label htmlFor="shw-desc" className="block text-sm font-medium text-[#342A23]">
               รายละเอียดเพิ่มเติม
             </label>
             <textarea
@@ -803,24 +803,24 @@ export const GroupSharedTasksTab: React.FC<{
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="อธิบายขอบเขตงาน แบ่งหน้าที่เพื่อนในกลุ่ม หรือข้อควรระวัง"
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm text-[#302820] focus:border-[#8B6B52] outline-none resize-none"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm text-[#342A23] focus:border-[#795B45] outline-none resize-none"
             />
           </div>
 
           <DriveAttachmentEditor attachments={driveLinks} onChange={setDriveLinks} maxItems={6} />
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EBE4DA]">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EEE7DD]">
             <button
               type="button"
               onClick={() => setFormOpen(false)}
-              className="px-4 py-2 rounded-lg border border-[#E0D7CB] text-sm font-medium text-[#302820] hover:bg-[#F5F1EA]"
+              className="px-4 py-2 rounded-lg border border-[#E6DED3] text-sm font-medium text-[#342A23] hover:bg-[#F5F1EA]"
             >
               ยกเลิก
             </button>
             <button
               type="submit"
               disabled={saving || !title.trim()}
-              className="px-5 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F] disabled:opacity-60"
+              className="px-5 py-2 rounded-lg bg-[#795B45] text-white text-sm font-medium hover:bg-[#453326] disabled:opacity-60"
             >
               {saving ? 'กำลังบันทึก...' : editingTask ? 'บันทึกการแก้ไข' : 'เพิ่มงานแชร์'}
             </button>

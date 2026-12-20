@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+:root {
+  --lab-bg: #F5F1EA;
+  --lab-surface: #FFFFFF;
+  --lab-secondary: #EBE4DA;
+  --lab-primary: #8B6B52;
+  --lab-primary-hover: #74563F;
+  --lab-text: #302820;
+  --lab-muted: #87796C;
+  --lab-border: #E0D7CB;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: 'Noto Sans Thai', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--lab-bg);
+    color: var(--lab-text);
+  }
+
+  .font-display {
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Thai', system-ui, sans-serif;
+  }
+
+  .font-mono {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--lab-primary);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

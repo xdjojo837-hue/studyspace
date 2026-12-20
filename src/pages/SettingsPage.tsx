@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Bell, HardDrive, Loader2, LogOut, ShieldCheck, Trash2, Unlink } from 'lucide-react';
+import { Bell, HardDrive, LogOut, ShieldCheck, Trash2, Unlink } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import {
   connectGoogleDriveAccess,
@@ -12,11 +12,20 @@ import {
   requestBrowserNotificationPermission,
 } from '../services/notifications/notificationService';
 import { formatThaiDate } from '../utils/thaiDate';
-import { ConfirmDialog } from '../components/ui/Common';
+import { ConfirmDialog, PrimaryButton, SecondaryButton } from '../components/ui/Common';
 import { getThaiErrorMessage } from '../services/firebase/config';
 
 export const SettingsPage: React.FC = () => {
-  const { user, profile, memberships, driveConnected, refreshProfile, refreshDriveStatus, signOut, pushToast } = useApp();
+  const {
+    user,
+    profile,
+    memberships,
+    driveConnected,
+    refreshProfile,
+    refreshDriveStatus,
+    signOut,
+    pushToast,
+  } = useApp();
   const [displayName, setDisplayName] = useState(profile?.displayName || user?.displayName || '');
   const [saving, setSaving] = useState(false);
   const [driveBusy, setDriveBusy] = useState(false);
@@ -103,7 +112,10 @@ export const SettingsPage: React.FC = () => {
 
   const handleDeleteAccount = async () => {
     if (ownedGroupsCount > 0) {
-      pushToast(`กรุณาโอนสิทธิ์หรือลบกลุ่มที่คุณเป็นเจ้าของ (${ownedGroupsCount} กลุ่ม) ก่อนลบบัญชี`, 'error');
+      pushToast(
+        `กรุณาโอนสิทธิ์หรือลบกลุ่มที่คุณเป็นเจ้าของ (${ownedGroupsCount} กลุ่ม) ก่อนลบบัญชี`,
+        'error'
+      );
       setDeleteOpen(false);
       return;
     }
@@ -122,56 +134,59 @@ export const SettingsPage: React.FC = () => {
   return (
     <div className="max-w-3xl space-y-6">
       <div className="space-y-1">
-        <h2 className="text-2xl font-semibold text-[#302820]">ตั้งค่าบัญชีและความเป็นส่วนตัว</h2>
-        <p className="text-sm text-[#87796C]">จัดการข้อมูลส่วนตัว การเชื่อมต่อ Google Drive และการแจ้งเตือน</p>
+        <h2 className="text-2xl font-semibold text-[#342A23] tracking-tight">
+          ตั้งค่าบัญชีและความเป็นส่วนตัว
+        </h2>
+        <p className="text-sm text-[#887A6D]">
+          จัดการข้อมูลส่วนตัว การเชื่อมต่อ Google Drive และการแจ้งเตือน
+        </p>
       </div>
 
       {/* Profile Settings */}
-      <form onSubmit={handleSaveProfile} className="bg-white border border-[#E0D7CB] rounded-2xl p-6 space-y-4">
-        <h3 className="text-base font-semibold text-[#302820]">ข้อมูลโปรไฟล์</h3>
+      <form onSubmit={handleSaveProfile} className="cafe-card p-6 space-y-4">
+        <h3 className="text-base font-semibold text-[#342A23]">ข้อมูลโปรไฟล์</h3>
         <div className="space-y-1.5 max-w-md">
-          <label className="text-sm font-medium text-[#302820]">ชื่อที่แสดง</label>
+          <label className="text-sm font-medium text-[#342A23]">ชื่อที่แสดง</label>
           <input
             required
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm"
+            className="w-full px-3.5 py-2.5 rounded-[10px] border border-[#E6DED3] bg-[#FFFEFB] text-sm focus:border-[#795B45] outline-none"
           />
         </div>
-        <div className="text-xs text-[#87796C] space-y-1 pt-1">
-          <p>อีเมล (มองเห็นเฉพาะคุณ): <span className="text-[#302820]">{user?.email}</span></p>
-          {profile?.createdAt && <p className="tabular-nums">วันที่เริ่มใช้งาน: {formatThaiDate(profile.createdAt)}</p>}
+        <div className="text-xs text-[#887A6D] space-y-1 pt-1">
+          <p>
+            อีเมล (มองเห็นเฉพาะคุณ): <span className="text-[#342A23]">{user?.email}</span>
+          </p>
+          {profile?.createdAt && (
+            <p className="tabular-nums">วันที่เริ่มใช้งาน: {formatThaiDate(profile.createdAt)}</p>
+          )}
         </div>
         <div className="flex justify-end">
-          <button
-            type="submit"
-            disabled={saving}
-            className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F] disabled:opacity-60"
-          >
-            {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+          <PrimaryButton type="submit" loading={saving}>
             บันทึกโปรไฟล์
-          </button>
+          </PrimaryButton>
         </div>
       </form>
 
       {/* Google Drive Connection */}
-      <section className="bg-white border border-[#E0D7CB] rounded-2xl p-6 space-y-4">
+      <section className="cafe-card p-6 space-y-4">
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <HardDrive className="w-4 h-4 text-[#8B6B52]" />
-              <h3 className="text-base font-semibold text-[#302820]">การเชื่อมต่อ Google Drive</h3>
+              <HardDrive className="w-4 h-4 text-[#795B45]" />
+              <h3 className="text-base font-semibold text-[#342A23]">การเชื่อมต่อ Google Drive</h3>
             </div>
-            <p className="text-xs text-[#87796C] leading-relaxed">
+            <p className="text-xs text-[#887A6D] leading-relaxed">
               คุณสามารถวางลิงก์ Google Drive / Docs / Sheets / Slides ได้ทันทีโดยไม่ต้องเชื่อมต่อ OAuth หากต้องการอัปโหลดหรือเลือกไฟล์จากแอป StudySpace จะใช้สิทธิ์แคบที่สุด (drive.file) และเก็บโทเค็นไว้ในหน่วยความจำเท่านั้น
             </p>
-            <p className="text-xs text-[#A27136]">
+            <p className="text-xs text-[#B68B50]">
               หมายเหตุ: การแชร์ลิงก์ไฟล์ในแอปไม่เปลี่ยนสิทธิ์การเข้าถึงบน Google Drive อัตโนมัติ กรุณาตั้งสิทธิ์แชร์ใน Drive ก่อนส่งให้เพื่อน
             </p>
           </div>
           <span
             className={`text-xs font-medium whitespace-nowrap ${
-              driveConnected ? 'text-[#4F7259]' : 'text-[#87796C]'
+              driveConnected ? 'text-[#71866C]' : 'text-[#887A6D]'
             }`}
           >
             {driveConnected ? 'เชื่อมต่อแล้ว' : 'ยังไม่เชื่อมต่อ'}
@@ -179,40 +194,29 @@ export const SettingsPage: React.FC = () => {
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           {!driveConnected ? (
-            <button
-              type="button"
-              disabled={driveBusy}
-              onClick={() => void handleConnectDrive()}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F]"
-            >
-              {driveBusy && <Loader2 className="w-4 h-4 animate-spin" />}
+            <PrimaryButton loading={driveBusy} onClick={() => void handleConnectDrive()}>
               เชื่อมต่อ Google Drive (ไม่บังคับ)
-            </button>
+            </PrimaryButton>
           ) : (
-            <button
-              type="button"
-              disabled={driveBusy}
-              onClick={() => void handleDisconnectDrive()}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#D9CFC2] text-sm font-medium text-[#302820] hover:bg-[#FAF7F2]"
-            >
+            <SecondaryButton disabled={driveBusy} onClick={() => void handleDisconnectDrive()}>
               <Unlink className="w-4 h-4" />
               ยกเลิกการเชื่อมต่อ
-            </button>
+            </SecondaryButton>
           )}
         </div>
       </section>
 
       {/* Notification Preferences */}
-      <section className="bg-white border border-[#E0D7CB] rounded-2xl p-6 space-y-3">
+      <section className="cafe-card p-6 space-y-3">
         <div className="flex items-center gap-2">
-          <Bell className="w-4 h-4 text-[#8B6B52]" />
-          <h3 className="text-base font-semibold text-[#302820]">การแจ้งเตือน</h3>
+          <Bell className="w-4 h-4 text-[#795B45]" />
+          <h3 className="text-base font-semibold text-[#342A23]">การแจ้งเตือน</h3>
         </div>
-        <p className="text-xs text-[#87796C] leading-relaxed">
+        <p className="text-xs text-[#887A6D] leading-relaxed">
           รองรับการแจ้งเตือนในแอปและการแจ้งเตือนเบราว์เซอร์ขณะเปิด StudySpace (ปิดชั่วคราวอัตโนมัติระหว่างอยู่ในโหมดล็อกสมาธิ และไม่สามารถบล็อกการแจ้งเตือนจากระบบปฏิบัติการได้)
         </p>
-        <div className="flex items-center justify-between gap-3 pt-1">
-          <span className="text-sm text-[#302820]">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <span className="text-sm text-[#342A23]">
             สถานะเบราว์เซอร์:{' '}
             <span className="font-medium">
               {notifPerm === 'granted'
@@ -225,25 +229,24 @@ export const SettingsPage: React.FC = () => {
             </span>
           </span>
           {notifPerm !== 'unsupported' && (
-            <button
-              type="button"
+            <SecondaryButton
               onClick={() => void handleToggleBrowserNotif()}
-              className="px-4 py-2 rounded-lg border border-[#D9CFC2] text-xs font-medium text-[#302820] hover:bg-[#FAF7F2] whitespace-nowrap"
+              className="px-4 py-2 text-xs"
             >
               {notifPerm === 'granted'
                 ? profile?.browserNotifications
                   ? 'ปิดการแจ้งเตือน'
                   : 'เปิดการแจ้งเตือน'
                 : 'เปิดการแจ้งเตือนเบราว์เซอร์'}
-            </button>
+            </SecondaryButton>
           )}
         </div>
       </section>
 
       {/* Privacy & Zero-Cost Summary */}
-      <section className="bg-white border border-[#E0D7CB] rounded-2xl p-6 space-y-2.5 text-xs text-[#87796C] leading-relaxed">
-        <div className="flex items-center gap-2 text-sm font-semibold text-[#302820]">
-          <ShieldCheck className="w-4 h-4 text-[#4F7259]" />
+      <section className="cafe-card p-6 space-y-2.5 text-xs text-[#887A6D] leading-relaxed">
+        <div className="flex items-center gap-2 text-sm font-semibold text-[#342A23]">
+          <ShieldCheck className="w-4 h-4 text-[#71866C]" />
           <span>ความเป็นส่วนตัวและการใช้งานฟรี 100%</span>
         </div>
         <p>• การบ้าน รายวิชา บันทึก และประวัติโฟกัสทั้งหมดเป็นข้อมูลส่วนตัวที่เข้าถึงได้เฉพาะบัญชีของคุณ</p>
@@ -252,19 +255,15 @@ export const SettingsPage: React.FC = () => {
       </section>
 
       {/* Account Actions */}
-      <section className="bg-white border border-[#E0D7CB] rounded-2xl p-6 flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={() => void signOut()}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#D9CFC2] text-sm font-medium text-[#302820] hover:bg-[#FAF7F2]"
-        >
+      <section className="cafe-card p-6 flex flex-wrap items-center justify-between gap-3">
+        <SecondaryButton onClick={() => void signOut()}>
           <LogOut className="w-4 h-4" />
           ออกจากระบบ
-        </button>
+        </SecondaryButton>
         <button
           type="button"
           onClick={() => setDeleteOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#E6C5C1] text-sm font-medium text-[#9B4B44] hover:bg-[#F9ECEA]"
+          className="cafe-press inline-flex items-center gap-2 px-4 py-2.5 rounded-[10px] border border-[#E6C5BE] text-sm font-medium text-[#B66D62] hover:bg-[#F9ECE9]"
         >
           <Trash2 className="w-4 h-4" />
           ลบบัญชีผู้ใช้

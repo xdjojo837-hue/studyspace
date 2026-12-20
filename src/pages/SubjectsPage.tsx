@@ -18,7 +18,13 @@ import { listFocusSessions } from '../services/firestore/academicService';
 import { deleteSubjectSafely, saveSubject } from '../services/firestore/personalService';
 import { isHomeworkOverdue } from '../utils/homework';
 import { getThaiErrorMessage } from '../services/firebase/config';
-import { EmptyState, LoadingRows, Modal } from '../components/ui/Common';
+import {
+  EmptyState,
+  LoadingRows,
+  Modal,
+  PrimaryButton,
+  SecondaryButton,
+} from '../components/ui/Common';
 import { SUBJECT_COLORS, SUBJECT_ICONS, type FocusSession, type Subject } from '../types';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -152,19 +158,15 @@ export const SubjectsPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-semibold text-[#302820]">รายวิชาของฉัน</h2>
-          <p className="text-sm text-[#87796C] mt-0.5">
+          <h2 className="text-2xl font-semibold text-[#342A23] tracking-tight">รายวิชาของฉัน</h2>
+          <p className="text-sm text-[#887A6D] mt-0.5">
             กำหนดสีและไอคอนเพื่อจัดหมวดการบ้าน ตารางเรียน บันทึก และสถิติเวลาเรียน
           </p>
         </div>
-        <button
-          type="button"
-          onClick={openCreate}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F]"
-        >
+        <PrimaryButton onClick={openCreate}>
           <Plus className="w-4 h-4" />
           เพิ่มรายวิชา
-        </button>
+        </PrimaryButton>
       </div>
 
       {subjectsLoading ? (
@@ -175,14 +177,10 @@ export const SubjectsPage: React.FC = () => {
           title="ยังไม่มีรายวิชาส่วนตัว"
           description="เพิ่มรายวิชาที่คุณกำลังเรียน เช่น คณิตศาสตร์ ภาษาอังกฤษ หรือฟิสิกส์ เพื่อแยกสีงานและติดตามสถิติได้ชัดเจน"
           action={
-            <button
-              type="button"
-              onClick={openCreate}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F]"
-            >
+            <PrimaryButton onClick={openCreate}>
               <Plus className="w-4 h-4" />
               เพิ่มรายวิชาแรก
-            </button>
+            </PrimaryButton>
           }
         />
       ) : (
@@ -199,22 +197,22 @@ export const SubjectsPage: React.FC = () => {
             return (
               <article
                 key={subj.id}
-                className="bg-white border border-[#E0D7CB] rounded-2xl p-5 flex flex-col gap-4"
+                className="cafe-card cafe-card-interactive p-5 flex flex-col gap-4"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className="w-10 h-10 rounded-xl text-white flex items-center justify-center shrink-0"
-                      style={{ backgroundColor: subj.color || '#8B6B52' }}
+                      className="w-10 h-10 rounded-xl text-[#FFFEFB] flex items-center justify-center shrink-0 shadow-xs"
+                      style={{ backgroundColor: subj.color || '#795B45' }}
                     >
                       <Icon className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="text-base font-semibold text-[#302820] truncate">
+                      <h3 className="text-base font-semibold text-[#342A23] truncate">
                         {subj.name}
                       </h3>
                       {subj.description && (
-                        <p className="text-xs text-[#87796C] line-clamp-1 mt-0.5">
+                        <p className="text-xs text-[#887A6D] line-clamp-1 mt-0.5">
                           {subj.description}
                         </p>
                       )}
@@ -225,7 +223,7 @@ export const SubjectsPage: React.FC = () => {
                       type="button"
                       onClick={() => openEdit(subj)}
                       aria-label={`แก้ไข ${subj.name}`}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-[#87796C] hover:bg-[#F5F1EA] hover:text-[#302820]"
+                      className="cafe-press w-8 h-8 rounded-[8px] flex items-center justify-center text-[#887A6D] hover:bg-[#F5F1EA] hover:text-[#342A23]"
                     >
                       <Pencil className="w-4 h-4" />
                     </button>
@@ -236,7 +234,7 @@ export const SubjectsPage: React.FC = () => {
                         setReassignId('');
                       }}
                       aria-label={`ลบ ${subj.name}`}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-[#87796C] hover:bg-[#F9ECEA] hover:text-[#9B4B44]"
+                      className="cafe-press w-8 h-8 rounded-[8px] flex items-center justify-center text-[#887A6D] hover:bg-[#F9ECE9] hover:text-[#B66D62]"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -245,20 +243,20 @@ export const SubjectsPage: React.FC = () => {
 
                 <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#F2ECE3] text-xs">
                   <div>
-                    <p className="text-[#87796C]">งานทั้งหมด</p>
-                    <p className="text-base font-semibold text-[#302820] tabular-nums">{st.total}</p>
+                    <p className="text-[#887A6D]">งานทั้งหมด</p>
+                    <p className="text-base font-semibold text-[#342A23] tabular-nums">{st.total}</p>
                   </div>
                   <div>
-                    <p className="text-[#87796C]">ค้างทำ</p>
-                    <p className="text-base font-semibold text-[#A27136] tabular-nums">{st.pending}</p>
+                    <p className="text-[#887A6D]">ค้างทำ</p>
+                    <p className="text-base font-semibold text-[#B68B50] tabular-nums">{st.pending}</p>
                   </div>
                   <div>
-                    <p className="text-[#87796C]">เสร็จแล้ว</p>
-                    <p className="text-base font-semibold text-[#5B7C65] tabular-nums">{st.completed}</p>
+                    <p className="text-[#887A6D]">เสร็จแล้ว</p>
+                    <p className="text-base font-semibold text-[#71866C] tabular-nums">{st.completed}</p>
                   </div>
                   <div>
-                    <p className="text-[#87796C]">เวลาโฟกัส</p>
-                    <p className="text-base font-semibold text-[#302820] tabular-nums">
+                    <p className="text-[#887A6D]">เวลาโฟกัส</p>
+                    <p className="text-base font-semibold text-[#342A23] tabular-nums">
                       {Math.round(st.focusMinutes)} นาที
                     </p>
                   </div>
@@ -278,30 +276,30 @@ export const SubjectsPage: React.FC = () => {
       >
         <form onSubmit={handleSave} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-[#302820] mb-1.5">ชื่อรายวิชา *</label>
+            <label className="block text-sm font-medium text-[#342A23] mb-1.5">ชื่อรายวิชา *</label>
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="เช่น คณิตศาสตร์พื้นฐาน"
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] bg-[#FAF7F2] text-sm text-[#302820] focus:bg-white focus:border-[#8B6B52] outline-none"
+              className="w-full px-3.5 py-2.5 rounded-[10px] border border-[#E6DED3] bg-[#FAF6F0] text-sm text-[#342A23] focus:bg-[#FFFEFB] focus:border-[#795B45] outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#302820] mb-1.5">คำอธิบาย (ไม่บังคับ)</label>
+            <label className="block text-sm font-medium text-[#342A23] mb-1.5">คำอธิบาย (ไม่บังคับ)</label>
             <input
               type="text"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="เช่น ห้อง 402 · เน้นเตรียมสอบปลายภาค"
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] bg-[#FAF7F2] text-sm text-[#302820] focus:bg-white focus:border-[#8B6B52] outline-none"
+              className="w-full px-3.5 py-2.5 rounded-[10px] border border-[#E6DED3] bg-[#FAF6F0] text-sm text-[#342A23] focus:bg-[#FFFEFB] focus:border-[#795B45] outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#302820] mb-1.5">สีประจำวิชา</label>
+            <label className="block text-sm font-medium text-[#342A23] mb-1.5">สีประจำวิชา</label>
             <div className="flex flex-wrap gap-2">
               {SUBJECT_COLORS.map((c) => (
                 <button
@@ -309,8 +307,8 @@ export const SubjectsPage: React.FC = () => {
                   type="button"
                   title={c.name}
                   onClick={() => setColor(c.value)}
-                  className={`w-8 h-8 rounded-full border-2 transition-transform ${
-                    color === c.value ? 'border-[#302820] scale-110' : 'border-transparent'
+                  className={`cafe-press w-8 h-8 rounded-full border-2 ${
+                    color === c.value ? 'border-[#342A23] scale-110' : 'border-transparent'
                   }`}
                   style={{ backgroundColor: c.value }}
                 />
@@ -319,7 +317,7 @@ export const SubjectsPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#302820] mb-1.5">ไอคอน</label>
+            <label className="block text-sm font-medium text-[#342A23] mb-1.5">ไอคอน</label>
             <div className="grid grid-cols-4 gap-2">
               {SUBJECT_ICONS.map((ic) => {
                 const IconComp = ICON_MAP[ic] || Book;
@@ -328,10 +326,10 @@ export const SubjectsPage: React.FC = () => {
                     key={ic}
                     type="button"
                     onClick={() => setIcon(ic)}
-                    className={`h-10 rounded-lg border flex items-center justify-center transition-colors ${
+                    className={`cafe-press h-10 rounded-[10px] border flex items-center justify-center ${
                       icon === ic
-                        ? 'border-[#8B6B52] bg-[#FBF7F1] text-[#8B6B52]'
-                        : 'border-[#E0D7CB] text-[#87796C] hover:bg-[#FAF7F2]'
+                        ? 'border-[#795B45] bg-[#FBF6EE] text-[#795B45]'
+                        : 'border-[#E6DED3] text-[#887A6D] hover:bg-[#FAF6F0]'
                     }`}
                   >
                     <IconComp className="w-4 h-4" />
@@ -342,21 +340,10 @@ export const SubjectsPage: React.FC = () => {
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={() => setModalOpen(false)}
-              className="px-4 py-2 rounded-lg border border-[#E0D7CB] text-sm font-medium text-[#302820]"
-            >
-              ยกเลิก
-            </button>
-            <button
-              type="submit"
-              disabled={saving || !name.trim()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F] disabled:opacity-60"
-            >
-              {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+            <SecondaryButton onClick={() => setModalOpen(false)}>ยกเลิก</SecondaryButton>
+            <PrimaryButton type="submit" loading={saving} disabled={!name.trim()}>
               บันทึก
-            </button>
+            </PrimaryButton>
           </div>
         </form>
       </Modal>
@@ -370,7 +357,7 @@ export const SubjectsPage: React.FC = () => {
         maxWidth="max-w-md"
       >
         <div className="space-y-4">
-          <p className="text-sm text-[#6A5D52] leading-relaxed">
+          <p className="text-sm text-[#6A5C50] leading-relaxed">
             ระบบจะ<strong>ไม่ลบการบ้าน</strong>ของคุณหากลบรายวิชานี้
             {affectedCount > 0
               ? ` พบการบ้าน ${affectedCount} รายการที่เชื่อมอยู่ กรุณาเลือกจัดการ:`
@@ -378,13 +365,13 @@ export const SubjectsPage: React.FC = () => {
           </p>
           {affectedCount > 0 && (
             <div>
-              <label className="block text-sm font-medium text-[#302820] mb-1.5">
+              <label className="block text-sm font-medium text-[#342A23] mb-1.5">
                 ย้ายการบ้านไปยัง
               </label>
               <select
                 value={reassignId}
                 onChange={(e) => setReassignId(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-lg border border-[#E0D7CB] bg-white text-sm text-[#302820]"
+                className="w-full px-3 py-2.5 rounded-[10px] border border-[#E6DED3] bg-[#FFFEFB] text-sm text-[#342A23]"
               >
                 <option value="">ไม่ระบุรายวิชา (เก็บงานไว้ตามเดิม)</option>
                 {subjects
@@ -398,18 +385,12 @@ export const SubjectsPage: React.FC = () => {
             </div>
           )}
           <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setDeleteTarget(null)}
-              className="px-4 py-2 rounded-lg border border-[#E0D7CB] text-sm font-medium text-[#302820]"
-            >
-              ยกเลิก
-            </button>
+            <SecondaryButton onClick={() => setDeleteTarget(null)}>ยกเลิก</SecondaryButton>
             <button
               type="button"
               disabled={deleting}
               onClick={() => void handleDelete()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#9B4B44] text-white text-sm font-medium hover:bg-[#823D37] disabled:opacity-60"
+              className="cafe-press inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[10px] bg-[#B66D62] text-[#FFFEFB] text-sm font-medium hover:bg-[#95544B] disabled:opacity-60"
             >
               {deleting && <Loader2 className="w-4 h-4 animate-spin" />}
               ยืนยันลบรายวิชา

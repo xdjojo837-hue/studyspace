@@ -284,9 +284,9 @@ export const CalendarPage: React.FC = () => {
   const selectedItems = byDateKey.get(selectedKey) ?? [];
 
   const toneForType = (t: CalendarEventType) => {
-    if (t === 'exam') return 'bg-[#F9ECEA] text-[#9B4B44]';
-    if (t === 'deadline') return 'bg-[#FBF3E7] text-[#A27136]';
-    if (t === 'study') return 'bg-[#EDF3EE] text-[#4F7259]';
+    if (t === 'exam') return 'bg-[#F9ECEA] text-[#B66D62]';
+    if (t === 'deadline') return 'bg-[#FBF3E7] text-[#B68B50]';
+    if (t === 'study') return 'bg-[#EDF3EE] text-[#71866C]';
     return 'bg-[#EFE9DF] text-[#5B4636]';
   };
 
@@ -304,8 +304,8 @@ export const CalendarPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-semibold text-[#302820]">ปฏิทินการเรียนส่วนตัว</h2>
-          <p className="text-sm text-[#87796C]">
+          <h2 className="text-2xl font-semibold text-[#342A23]">ปฏิทินการเรียนส่วนตัว</h2>
+          <p className="text-sm text-[#887A6D]">
             แสดงเวลาประเทศไทย (Asia/Bangkok) และปี พ.ศ. รวมกำหนดส่งการบ้าน กิจกรรมส่วนตัว และกลุ่มที่เข้าร่วม
           </p>
         </div>
@@ -313,7 +313,7 @@ export const CalendarPage: React.FC = () => {
         <button
           type="button"
           onClick={() => openAddEvent()}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F] whitespace-nowrap"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#795B45] text-white text-sm font-medium hover:bg-[#453326] whitespace-nowrap"
         >
           <Plus className="w-4 h-4" />
           เพิ่มกิจกรรม
@@ -327,7 +327,7 @@ export const CalendarPage: React.FC = () => {
             value={subjectFilter}
             onChange={(e) => setSubjectFilter(e.target.value)}
             aria-label="กรองตามรายวิชา"
-            className="px-3 py-2 rounded-lg border border-[#E0D7CB] bg-white text-xs font-medium text-[#302820]"
+            className="px-3 py-2 rounded-lg border border-[#E6DED3] bg-white text-xs font-medium text-[#342A23]"
           >
             <option value="all">ทุกรายวิชา</option>
             {subjects.map((s) => (
@@ -341,7 +341,7 @@ export const CalendarPage: React.FC = () => {
             value={groupFilter}
             onChange={(e) => setGroupFilter(e.target.value)}
             aria-label="กรองแหล่งข้อมูล"
-            className="px-3 py-2 rounded-lg border border-[#E0D7CB] bg-white text-xs font-medium text-[#302820]"
+            className="px-3 py-2 rounded-lg border border-[#E6DED3] bg-white text-xs font-medium text-[#342A23]"
           >
             <option value="all">ส่วนตัว + ทุกกลุ่ม</option>
             <option value="personal_only">เฉพาะส่วนตัว</option>
@@ -353,7 +353,7 @@ export const CalendarPage: React.FC = () => {
           </select>
         </div>
 
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#EBE4DA]/70">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#EEE7DD]/70">
           {([
             ['day', 'รายวัน'],
             ['week', 'รายสัปดาห์'],
@@ -364,7 +364,7 @@ export const CalendarPage: React.FC = () => {
               type="button"
               onClick={() => setView(id)}
               className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap ${
-                view === id ? 'bg-white text-[#302820] shadow-xs' : 'text-[#6A5D52]'
+                view === id ? 'bg-white text-[#342A23] shadow-xs' : 'text-[#6A5D52]'
               }`}
             >
               {label}
@@ -374,10 +374,10 @@ export const CalendarPage: React.FC = () => {
       </div>
 
       {/* Period navigation */}
-      <div className="flex items-center justify-between bg-white border border-[#E0D7CB] rounded-xl px-4 py-3">
+      <div className="flex items-center justify-between bg-white border border-[#E6DED3] rounded-xl px-4 py-3">
         <div className="flex items-center gap-2">
-          <CalendarIcon className="w-4 h-4 text-[#8B6B52]" />
-          <h3 className="text-base font-semibold text-[#302820]">
+          <CalendarIcon className="w-4 h-4 text-[#795B45]" />
+          <h3 className="text-base font-semibold text-[#342A23]">
             {view === 'day' ? formatThaiDateLong(cursor) : formatThaiMonthYear(cursor)}
           </h3>
         </div>
@@ -389,7 +389,7 @@ export const CalendarPage: React.FC = () => {
               setCursor(now);
               setSelectedKey(toBangkokDateKey(now));
             }}
-            className="px-3 py-1.5 rounded-lg border border-[#E0D7CB] text-xs font-medium text-[#302820] hover:bg-[#FAF7F2]"
+            className="px-3 py-1.5 rounded-lg border border-[#E6DED3] text-xs font-medium text-[#342A23] hover:bg-[#FAF6F0]"
           >
             วันนี้
           </button>
@@ -397,7 +397,7 @@ export const CalendarPage: React.FC = () => {
             type="button"
             onClick={() => shiftPeriod(-1)}
             aria-label="ช่วงก่อนหน้า"
-            className="w-8 h-8 rounded-lg flex items-center justify-center border border-[#E0D7CB] hover:bg-[#FAF7F2]"
+            className="w-8 h-8 rounded-lg flex items-center justify-center border border-[#E6DED3] hover:bg-[#FAF6F0]"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -405,7 +405,7 @@ export const CalendarPage: React.FC = () => {
             type="button"
             onClick={() => shiftPeriod(1)}
             aria-label="ช่วงถัดไป"
-            className="w-8 h-8 rounded-lg flex items-center justify-center border border-[#E0D7CB] hover:bg-[#FAF7F2]"
+            className="w-8 h-8 rounded-lg flex items-center justify-center border border-[#E6DED3] hover:bg-[#FAF6F0]"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -416,10 +416,10 @@ export const CalendarPage: React.FC = () => {
         <LoadingRows count={4} />
       ) : view === 'month' ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-8 bg-white border border-[#E0D7CB] rounded-2xl overflow-hidden">
-            <div className="grid grid-cols-7 border-b border-[#EBE4DA] bg-[#FAF7F2]">
+          <div className="lg:col-span-8 bg-white border border-[#E6DED3] rounded-2xl overflow-hidden">
+            <div className="grid grid-cols-7 border-b border-[#EEE7DD] bg-[#FAF6F0]">
               {THAI_SHORT_DAYS.map((d) => (
-                <div key={d} className="py-2.5 text-center text-xs font-medium text-[#87796C]">
+                <div key={d} className="py-2.5 text-center text-xs font-medium text-[#887A6D]">
                   {d}
                 </div>
               ))}
@@ -437,12 +437,12 @@ export const CalendarPage: React.FC = () => {
                     type="button"
                     onClick={() => setSelectedKey(key)}
                     className={`min-h-[76px] sm:min-h-[92px] p-1.5 sm:p-2 text-left flex flex-col gap-1 transition-colors ${
-                      isSelected ? 'bg-[#FBF6EE]' : 'hover:bg-[#FAF7F2]'
+                      isSelected ? 'bg-[#FBF6EE]' : 'hover:bg-[#FAF6F0]'
                     } ${!inMonth ? 'opacity-45' : ''}`}
                   >
                     <span
                       className={`text-xs font-medium w-6 h-6 rounded-full flex items-center justify-center tabular-nums ${
-                        isToday ? 'bg-[#8B6B52] text-white' : 'text-[#302820]'
+                        isToday ? 'bg-[#795B45] text-white' : 'text-[#342A23]'
                       }`}
                     >
                       {day.getUTCDate()}
@@ -457,7 +457,7 @@ export const CalendarPage: React.FC = () => {
                         </div>
                       ))}
                       {dayEvents.length > 2 && (
-                        <p className="text-[10px] text-[#87796C] px-1 tabular-nums">+{dayEvents.length - 2}</p>
+                        <p className="text-[10px] text-[#887A6D] px-1 tabular-nums">+{dayEvents.length - 2}</p>
                       )}
                     </div>
                   </button>
@@ -466,36 +466,36 @@ export const CalendarPage: React.FC = () => {
             </div>
           </div>
 
-          <aside className="lg:col-span-4 bg-white border border-[#E0D7CB] rounded-2xl p-5 space-y-3">
+          <aside className="lg:col-span-4 bg-white border border-[#E6DED3] rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h4 className="text-sm font-semibold text-[#302820]">
+              <h4 className="text-sm font-semibold text-[#342A23]">
                 {formatThaiDate(new Date(`${selectedKey}T12:00:00+07:00`))}
               </h4>
               <button
                 type="button"
                 onClick={() => openAddEvent(selectedKey)}
-                className="text-xs font-medium text-[#8B6B52] hover:underline"
+                className="text-xs font-medium text-[#795B45] hover:underline"
               >
                 + เพิ่มวันนี้
               </button>
             </div>
             {selectedItems.length === 0 ? (
-              <p className="text-xs text-[#87796C] py-4">ไม่มีกำหนดส่งหรือกิจกรรมในวันนี้</p>
+              <p className="text-xs text-[#887A6D] py-4">ไม่มีกำหนดส่งหรือกิจกรรมในวันนี้</p>
             ) : (
               <ul className="space-y-2.5">
                 {selectedItems.map((ev) => (
-                  <li key={ev.id} className="p-3 rounded-xl bg-[#FAF7F2] border border-[#EBE4DA] space-y-1">
+                  <li key={ev.id} className="p-3 rounded-xl bg-[#FAF6F0] border border-[#EEE7DD] space-y-1">
                     <div className="flex items-start justify-between gap-2">
                       <button
                         type="button"
                         onClick={() => handleItemClick(ev)}
                         className="text-left flex-1 min-w-0 space-y-0.5"
                       >
-                        <p className="text-xs text-[#8B6B52] font-medium tabular-nums">
+                        <p className="text-xs text-[#795B45] font-medium tabular-nums">
                           {EVENT_TYPE_LABELS_TH[ev.type]} · {formatThaiTime(ev.date)} น.
                         </p>
-                        <p className="text-sm font-semibold text-[#302820]">{ev.title}</p>
-                        <p className="text-xs text-[#87796C]">{ev.label}</p>
+                        <p className="text-sm font-semibold text-[#342A23]">{ev.title}</p>
+                        <p className="text-xs text-[#887A6D]">{ev.label}</p>
                       </button>
                       {ev.source === 'personal_event' && ev.personalEvent && (
                         <div className="flex items-center gap-1 shrink-0">
@@ -503,7 +503,7 @@ export const CalendarPage: React.FC = () => {
                             type="button"
                             onClick={() => openEditEvent(ev.personalEvent!)}
                             aria-label="แก้ไขกิจกรรม"
-                            className="p-1 text-[#87796C] hover:text-[#302820]"
+                            className="p-1 text-[#887A6D] hover:text-[#342A23]"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
@@ -511,7 +511,7 @@ export const CalendarPage: React.FC = () => {
                             type="button"
                             onClick={() => setDeleteEvt(ev.personalEvent!)}
                             aria-label="ลบกิจกรรม"
-                            className="p-1 text-[#87796C] hover:text-[#9B4B44]"
+                            className="p-1 text-[#887A6D] hover:text-[#B66D62]"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -533,12 +533,12 @@ export const CalendarPage: React.FC = () => {
               <div
                 key={key}
                 className={`bg-white border rounded-xl p-3 space-y-2 min-h-[160px] ${
-                  key === todayKey ? 'border-[#8B6B52]' : 'border-[#E0D7CB]'
+                  key === todayKey ? 'border-[#795B45]' : 'border-[#E6DED3]'
                 }`}
               >
-                <p className="text-xs font-semibold text-[#302820] tabular-nums">{formatThaiDate(day)}</p>
+                <p className="text-xs font-semibold text-[#342A23] tabular-nums">{formatThaiDate(day)}</p>
                 {list.length === 0 ? (
-                  <p className="text-[11px] text-[#87796C]">ว่าง</p>
+                  <p className="text-[11px] text-[#887A6D]">ว่าง</p>
                 ) : (
                   list.map((ev) => (
                     <button
@@ -557,24 +557,24 @@ export const CalendarPage: React.FC = () => {
           })}
         </div>
       ) : (
-        <div className="bg-white border border-[#E0D7CB] rounded-2xl p-6 space-y-3">
+        <div className="bg-white border border-[#E6DED3] rounded-2xl p-6 space-y-3">
           {(byDateKey.get(toBangkokDateKey(cursor)) ?? []).length === 0 ? (
-            <p className="text-sm text-[#87796C] text-center py-8">ไม่มีรายการในวันนี้</p>
+            <p className="text-sm text-[#887A6D] text-center py-8">ไม่มีรายการในวันนี้</p>
           ) : (
             (byDateKey.get(toBangkokDateKey(cursor)) ?? []).map((ev) => (
               <button
                 key={ev.id}
                 type="button"
                 onClick={() => handleItemClick(ev)}
-                className="w-full text-left p-4 rounded-xl bg-[#FAF7F2] border border-[#EBE4DA] flex items-center justify-between gap-4 hover:border-[#B18B6A]"
+                className="w-full text-left p-4 rounded-xl bg-[#FAF6F0] border border-[#EEE7DD] flex items-center justify-between gap-4 hover:border-[#B58B68]"
               >
                 <div>
-                  <p className="text-xs font-medium text-[#8B6B52]">
+                  <p className="text-xs font-medium text-[#795B45]">
                     {EVENT_TYPE_LABELS_TH[ev.type]} · {ev.label}
                   </p>
-                  <p className="text-base font-semibold text-[#302820]">{ev.title}</p>
+                  <p className="text-base font-semibold text-[#342A23]">{ev.title}</p>
                 </div>
-                <span className="text-sm font-medium text-[#302820] tabular-nums shrink-0">
+                <span className="text-sm font-medium text-[#342A23] tabular-nums shrink-0">
                   {formatThaiTime(ev.date)} น.
                 </span>
               </button>
@@ -592,22 +592,22 @@ export const CalendarPage: React.FC = () => {
       >
         <form onSubmit={handleSaveEvent} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-[#302820] mb-1.5">ชื่อกิจกรรม *</label>
+            <label className="block text-sm font-medium text-[#342A23] mb-1.5">ชื่อกิจกรรม *</label>
             <input
               required
               value={evtTitle}
               onChange={(e) => setEvtTitle(e.target.value)}
               placeholder="เช่น สอบกลางภาค หรือ อ่านทบทวนบทที่ 2"
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium text-[#302820] mb-1.5">ประเภท</label>
+              <label className="block text-sm font-medium text-[#342A23] mb-1.5">ประเภท</label>
               <select
                 value={evtType}
                 onChange={(e) => setEvtType(e.target.value as CalendarEventType)}
-                className="w-full px-3 py-2.5 rounded-lg border border-[#E0D7CB] bg-white text-sm"
+                className="w-full px-3 py-2.5 rounded-lg border border-[#E6DED3] bg-white text-sm"
               >
                 {(Object.keys(EVENT_TYPE_LABELS_TH) as CalendarEventType[]).map((k) => (
                   <option key={k} value={k}>
@@ -617,11 +617,11 @@ export const CalendarPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#302820] mb-1.5">รายวิชา</label>
+              <label className="block text-sm font-medium text-[#342A23] mb-1.5">รายวิชา</label>
               <select
                 value={evtSubjectId}
                 onChange={(e) => setEvtSubjectId(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-lg border border-[#E0D7CB] bg-white text-sm"
+                className="w-full px-3 py-2.5 rounded-lg border border-[#E6DED3] bg-white text-sm"
               >
                 <option value="">ไม่ระบุ</option>
                 {subjects.map((s) => (
@@ -634,43 +634,43 @@ export const CalendarPage: React.FC = () => {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium text-[#302820] mb-1.5">วันที่</label>
+              <label className="block text-sm font-medium text-[#342A23] mb-1.5">วันที่</label>
               <input
                 type="date"
                 required
                 value={evtDate}
                 onChange={(e) => setEvtDate(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-lg border border-[#E0D7CB] text-sm"
+                className="w-full px-3 py-2.5 rounded-lg border border-[#E6DED3] text-sm"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#302820] mb-1.5">เวลา</label>
+              <label className="block text-sm font-medium text-[#342A23] mb-1.5">เวลา</label>
               <input
                 type="time"
                 required
                 value={evtTime}
                 onChange={(e) => setEvtTime(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-lg border border-[#E0D7CB] text-sm"
+                className="w-full px-3 py-2.5 rounded-lg border border-[#E6DED3] text-sm"
               />
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#302820] mb-1.5">รายละเอียดเพิ่มเติม</label>
+            <label className="block text-sm font-medium text-[#342A23] mb-1.5">รายละเอียดเพิ่มเติม</label>
             <textarea
               rows={2}
               value={evtDesc}
               onChange={(e) => setEvtDesc(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm"
             />
           </div>
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setEvtModalOpen(false)} className="px-4 py-2 rounded-lg border border-[#E0D7CB] text-sm">
+            <button type="button" onClick={() => setEvtModalOpen(false)} className="px-4 py-2 rounded-lg border border-[#E6DED3] text-sm">
               ยกเลิก
             </button>
             <button
               type="submit"
               disabled={evtSaving}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#795B45] text-white text-sm font-medium"
             >
               {evtSaving && <Loader2 className="w-4 h-4 animate-spin" />}
               บันทึก

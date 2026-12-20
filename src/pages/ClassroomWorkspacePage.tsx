@@ -50,7 +50,7 @@ import type { SharedGroupTask } from '../types';
 import { buildAttachmentFromManualUrl } from '../services/google-drive/driveService';
 import { formatThaiDate, formatThaiDateTime, getBangkokDateInputValue, parseBangkokDateTimeLocal } from '../utils/thaiDate';
 import { getThaiErrorMessage } from '../services/firebase/config';
-import { EmptyState, LoadingRows, Modal } from '../components/ui/Common';
+import { EmptyState, LoadingRows, Modal, SafeImage } from '../components/ui/Common';
 import { GroupSharedTasksTab } from '../components/classroom/GroupSharedTasksTab';
 import { ClassroomAnnouncementsTab } from '../components/classroom/ClassroomAnnouncementsTab';
 import { ClassroomInvitesAndSettingsTab } from '../components/classroom/ClassroomInvitesAndSettingsTab';
@@ -214,12 +214,12 @@ export const ClassroomWorkspacePage: React.FC = () => {
         <button
           type="button"
           onClick={() => navigate('groups')}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#8B6B52] hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#795B45] hover:underline"
         >
           <ArrowLeft className="w-4 h-4" />
           กลับไปหน้ากลุ่มของฉัน
         </button>
-        <div className="bg-white border border-[#E6C5C1] rounded-2xl p-8 text-center text-sm text-[#9B4B44]">
+        <div className="bg-white border border-[#E6C5C1] rounded-2xl p-8 text-center text-sm text-[#B66D62]">
           {error || 'ไม่พบกลุ่มเรียน'}
         </div>
       </div>
@@ -231,23 +231,23 @@ export const ClassroomWorkspacePage: React.FC = () => {
       <button
         type="button"
         onClick={() => navigate('groups')}
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#87796C] hover:text-[#302820]"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#887A6D] hover:text-[#342A23]"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
         กลับไปกลุ่มของฉัน
       </button>
 
       {/* Group Header */}
-      <header className="bg-white border border-[#E0D7CB] rounded-2xl overflow-hidden">
-        <div className="h-32 sm:h-40 bg-[#EBE4DA] overflow-hidden relative">
-          <img
+      <header className="cafe-card overflow-hidden">
+        <div className="h-32 sm:h-40 bg-[#EEE7DD] overflow-hidden relative">
+          <SafeImage
             src={classroom.coverImage || DEFAULT_COVER_IMAGES[0]}
             alt={classroom.name}
-            referrerPolicy="no-referrer"
+            containerClassName="!absolute inset-0 w-full h-full"
             className="w-full h-full object-cover"
+            overlayClassName="absolute inset-0 bg-gradient-to-t from-[#342A23]/75 via-[#342A23]/28 to-transparent"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#302820]/70 via-[#302820]/25 to-transparent" />
-          <div className="absolute bottom-4 left-5 right-5 text-white">
+          <div className="relative z-10 h-full flex flex-col justify-end px-5 pb-4 text-[#FFFEFB]">
             <p className="text-xs opacity-90">
               {classroom.subject}
               {classroom.gradeLevel ? ` · ${classroom.gradeLevel}` : ''}
@@ -257,13 +257,13 @@ export const ClassroomWorkspacePage: React.FC = () => {
           </div>
         </div>
         <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="text-xs text-[#87796C] space-y-0.5">
+          <div className="text-xs text-[#887A6D] space-y-0.5">
             <p>
-              เจ้าของกลุ่ม: <span className="font-medium text-[#302820]">{classroom.teacherName}</span> · สมาชิก{' '}
-              <span className="font-medium text-[#302820] tabular-nums">
+              เจ้าของกลุ่ม: <span className="font-medium text-[#342A23]">{classroom.teacherName}</span> · สมาชิก{' '}
+              <span className="font-medium text-[#342A23] tabular-nums">
                 {classroom.memberCount} / {classroom.capacity}
               </span>{' '}
-              คน · บทบาทของคุณ: <span className="font-medium text-[#8B6B52]">{ROLE_LABELS_TH[role]}</span>
+              คน · บทบาทของคุณ: <span className="font-medium text-[#795B45]">{ROLE_LABELS_TH[role]}</span>
             </p>
             {classroom.description && <p className="line-clamp-1">{classroom.description}</p>}
           </div>
@@ -271,7 +271,7 @@ export const ClassroomWorkspacePage: React.FC = () => {
             <button
               type="button"
               onClick={() => setTab('settings')}
-              className="px-3.5 py-2 rounded-lg border border-[#D9CFC2] text-xs font-medium text-[#302820] hover:bg-[#FAF7F2] shrink-0 whitespace-nowrap"
+              className="px-3.5 py-2 rounded-lg border border-[#D9CFC2] text-xs font-medium text-[#342A23] hover:bg-[#FAF6F0] shrink-0 whitespace-nowrap"
             >
               เชิญเพื่อน / QR Code
             </button>
@@ -280,7 +280,7 @@ export const ClassroomWorkspacePage: React.FC = () => {
 
         {/* Group Navigation Tabs */}
         <nav
-          className="px-3 border-t border-[#EBE4DA] flex items-center gap-1 overflow-x-auto"
+          className="px-3 border-t border-[#EEE7DD] flex items-center gap-1 overflow-x-auto"
           aria-label="เมนูกลุ่ม"
         >
           {TABS.map((t) => (
@@ -290,8 +290,8 @@ export const ClassroomWorkspacePage: React.FC = () => {
               onClick={() => setTab(t.id)}
               className={`px-3.5 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                 tab === t.id
-                  ? 'border-[#8B6B52] text-[#302820]'
-                  : 'border-transparent text-[#87796C] hover:text-[#302820]'
+                  ? 'border-[#795B45] text-[#342A23]'
+                  : 'border-transparent text-[#887A6D] hover:text-[#342A23]'
               }`}
             >
               {t.label}
@@ -304,25 +304,25 @@ export const ClassroomWorkspacePage: React.FC = () => {
       {tab === 'overview' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7 space-y-5">
-            <section className="bg-white border border-[#E0D7CB] rounded-2xl p-5 space-y-3">
+            <section className="bg-white border border-[#E6DED3] rounded-2xl p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-base font-semibold text-[#302820]">งานแชร์ล่าสุด</h3>
+                <h3 className="text-base font-semibold text-[#342A23]">งานแชร์ล่าสุด</h3>
                 <button
                   type="button"
                   onClick={() => setTab('sharedTasks')}
-                  className="text-xs font-medium text-[#8B6B52] hover:underline"
+                  className="text-xs font-medium text-[#795B45] hover:underline"
                 >
                   ดูทั้งหมด ({sharedTasks.length})
                 </button>
               </div>
               {sharedTasks.length === 0 ? (
-                <p className="text-xs text-[#87796C] py-2">ยังไม่มีงานแชร์ในกลุ่ม</p>
+                <p className="text-xs text-[#887A6D] py-2">ยังไม่มีงานแชร์ในกลุ่ม</p>
               ) : (
                 <ul className="divide-y divide-[#F5F1EA]">
                   {sharedTasks.slice(0, 4).map((t) => (
                     <li key={t.id} className="py-2.5">
-                      <p className="text-sm font-medium text-[#302820]">{t.title}</p>
-                      <p className="text-xs text-[#87796C] tabular-nums">
+                      <p className="text-sm font-medium text-[#342A23]">{t.title}</p>
+                      <p className="text-xs text-[#887A6D] tabular-nums">
                         {t.dueAt ? `ครบกำหนด ${formatThaiDateTime(t.dueAt)} · ` : ''}
                         เพื่อนทำเสร็จ {t.completedByIds?.length ?? 0}/{Math.max(members.length, 1)} คน
                       </p>
@@ -332,25 +332,25 @@ export const ClassroomWorkspacePage: React.FC = () => {
               )}
             </section>
 
-            <section className="bg-white border border-[#E0D7CB] rounded-2xl p-5 space-y-3">
+            <section className="bg-white border border-[#E6DED3] rounded-2xl p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-base font-semibold text-[#302820]">โพสต์ล่าสุดในกระดานคุย</h3>
+                <h3 className="text-base font-semibold text-[#342A23]">โพสต์ล่าสุดในกระดานคุย</h3>
                 <button
                   type="button"
                   onClick={() => setTab('announcements')}
-                  className="text-xs font-medium text-[#8B6B52] hover:underline"
+                  className="text-xs font-medium text-[#795B45] hover:underline"
                 >
                   ดูทั้งหมด ({announcements.length})
                 </button>
               </div>
               {announcements.length === 0 ? (
-                <p className="text-xs text-[#87796C] py-2">ยังไม่มีข้อความในกระดานคุย</p>
+                <p className="text-xs text-[#887A6D] py-2">ยังไม่มีข้อความในกระดานคุย</p>
               ) : (
                 <ul className="divide-y divide-[#F5F1EA]">
                   {announcements.slice(0, 3).map((an) => (
                     <li key={an.id} className="py-2.5">
-                      <p className="text-sm font-medium text-[#302820]">{an.title}</p>
-                      <p className="text-xs text-[#87796C] tabular-nums">
+                      <p className="text-sm font-medium text-[#342A23]">{an.title}</p>
+                      <p className="text-xs text-[#887A6D] tabular-nums">
                         {an.authorName} · {formatThaiDate(an.createdAt)}
                       </p>
                     </li>
@@ -361,19 +361,19 @@ export const ClassroomWorkspacePage: React.FC = () => {
           </div>
 
           <div className="lg:col-span-5 space-y-5">
-            <section className="bg-white border border-[#E0D7CB] rounded-2xl p-5 space-y-3">
+            <section className="bg-white border border-[#E6DED3] rounded-2xl p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-base font-semibold text-[#302820]">เอกสารล่าสุด</h3>
+                <h3 className="text-base font-semibold text-[#342A23]">เอกสารล่าสุด</h3>
                 <button
                   type="button"
                   onClick={() => setTab('materials')}
-                  className="text-xs font-medium text-[#8B6B52] hover:underline"
+                  className="text-xs font-medium text-[#795B45] hover:underline"
                 >
                   ดูทั้งหมด ({materials.length})
                 </button>
               </div>
               {materials.length === 0 ? (
-                <p className="text-xs text-[#87796C] py-2">ยังไม่มีเอกสารประกอบการเรียน</p>
+                <p className="text-xs text-[#887A6D] py-2">ยังไม่มีเอกสารประกอบการเรียน</p>
               ) : (
                 <ul className="space-y-2">
                   {materials.slice(0, 4).map((m) => (
@@ -382,10 +382,10 @@ export const ClassroomWorkspacePage: React.FC = () => {
                         href={m.webViewLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#FAF7F2] border border-[#EBE4DA] text-xs hover:border-[#B18B6A]"
+                        className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#FAF6F0] border border-[#EEE7DD] text-xs hover:border-[#B58B68]"
                       >
-                        <span className="truncate font-medium text-[#302820]">{m.title}</span>
-                        <ExternalLink className="w-3.5 h-3.5 text-[#8B6B52] shrink-0" />
+                        <span className="truncate font-medium text-[#342A23]">{m.title}</span>
+                        <ExternalLink className="w-3.5 h-3.5 text-[#795B45] shrink-0" />
                       </a>
                     </li>
                   ))}
@@ -393,16 +393,16 @@ export const ClassroomWorkspacePage: React.FC = () => {
               )}
             </section>
 
-            <section className="bg-white border border-[#E0D7CB] rounded-2xl p-5 space-y-3">
-              <h3 className="text-base font-semibold text-[#302820]">กำหนดการสอบและกิจกรรม</h3>
+            <section className="bg-white border border-[#E6DED3] rounded-2xl p-5 space-y-3">
+              <h3 className="text-base font-semibold text-[#342A23]">กำหนดการสอบและกิจกรรม</h3>
               {events.length === 0 ? (
-                <p className="text-xs text-[#87796C] py-2">ยังไม่มีกิจกรรมที่กำลังจะมาถึง</p>
+                <p className="text-xs text-[#887A6D] py-2">ยังไม่มีกิจกรรมที่กำลังจะมาถึง</p>
               ) : (
                 <ul className="divide-y divide-[#F5F1EA]">
                   {events.slice(0, 4).map((ev) => (
                     <li key={ev.id} className="py-2">
-                      <p className="text-sm font-medium text-[#302820]">{ev.title}</p>
-                      <p className="text-xs text-[#87796C] tabular-nums">
+                      <p className="text-sm font-medium text-[#342A23]">{ev.title}</p>
+                      <p className="text-xs text-[#887A6D] tabular-nums">
                         {EVENT_TYPE_LABELS_TH[ev.type]} · {formatThaiDateTime(ev.startAt)}
                       </p>
                     </li>
@@ -429,17 +429,17 @@ export const ClassroomWorkspacePage: React.FC = () => {
 
       {/* Members Tab (No private emails exposed!) */}
       {tab === 'members' && (
-        <section className="bg-white border border-[#E0D7CB] rounded-2xl p-6 space-y-4">
+        <section className="bg-white border border-[#E6DED3] rounded-2xl p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h3 className="text-lg font-semibold text-[#302820]">สมาชิกกลุ่ม</h3>
-              <p className="text-xs text-[#87796C] tabular-nums">
+              <h3 className="text-lg font-semibold text-[#342A23]">สมาชิกกลุ่ม</h3>
+              <p className="text-xs text-[#887A6D] tabular-nums">
                 ทั้งหมด {members.length} / {classroom.capacity} คน (ซ่อนอีเมลส่วนตัวเพื่อความเป็นส่วนตัวของสมาชิก)
               </p>
             </div>
-            <Users className="w-5 h-5 text-[#8B6B52]" />
+            <Users className="w-5 h-5 text-[#795B45]" />
           </div>
-          <div className="divide-y divide-[#EBE4DA]">
+          <div className="divide-y divide-[#EEE7DD]">
             {members.map((m) => (
               <div key={m.uid} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
@@ -451,15 +451,15 @@ export const ClassroomWorkspacePage: React.FC = () => {
                       className="w-9 h-9 rounded-full object-cover border border-[#D9CFC2] shrink-0"
                     />
                   ) : (
-                    <div className="w-9 h-9 rounded-full bg-[#EBE4DA] text-[#302820] flex items-center justify-center text-xs font-semibold shrink-0">
+                    <div className="w-9 h-9 rounded-full bg-[#EEE7DD] text-[#342A23] flex items-center justify-center text-xs font-semibold shrink-0">
                       {m.displayName.slice(0, 1).toUpperCase()}
                     </div>
                   )}
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#302820] truncate">
+                    <p className="text-sm font-medium text-[#342A23] truncate">
                       {m.displayName} {m.uid === user?.uid ? '(คุณ)' : ''}
                     </p>
-                    <p className="text-xs text-[#87796C] tabular-nums">
+                    <p className="text-xs text-[#887A6D] tabular-nums">
                       {ROLE_LABELS_TH[m.role]} · เข้าร่วม {formatThaiDate(m.joinedAt)}
                     </p>
                   </div>
@@ -479,7 +479,7 @@ export const ClassroomWorkspacePage: React.FC = () => {
                           pushToast(getThaiErrorMessage(err), 'error');
                         }
                       }}
-                      className="px-2.5 py-1.5 rounded-lg border border-[#E0D7CB] bg-white text-xs"
+                      className="px-2.5 py-1.5 rounded-lg border border-[#E6DED3] bg-white text-xs"
                     >
                       <option value="member">สมาชิก</option>
                       <option value="admin">ผู้ดูแลกลุ่ม</option>
@@ -496,7 +496,7 @@ export const ClassroomWorkspacePage: React.FC = () => {
                           pushToast(getThaiErrorMessage(err), 'error');
                         }
                       }}
-                      className="p-2 rounded-lg border border-[#E6C5C1] text-[#9B4B44] hover:bg-[#F9ECEA]"
+                      className="p-2 rounded-lg border border-[#E6C5C1] text-[#B66D62] hover:bg-[#F9ECEA]"
                     >
                       <UserMinus className="w-3.5 h-3.5" />
                     </button>
@@ -513,14 +513,14 @@ export const ClassroomWorkspacePage: React.FC = () => {
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h3 className="text-lg font-semibold text-[#302820]">เอกสารและสื่อการเรียน</h3>
-              <p className="text-xs text-[#87796C]">เก็บเฉพาะข้อมูลเมตาและลิงก์ Google Drive เพื่อประหยัดพื้นที่และค่าใช้จ่าย</p>
+              <h3 className="text-lg font-semibold text-[#342A23]">เอกสารและสื่อการเรียน</h3>
+              <p className="text-xs text-[#887A6D]">เก็บเฉพาะข้อมูลเมตาและลิงก์ Google Drive เพื่อประหยัดพื้นที่และค่าใช้จ่าย</p>
             </div>
             {isStaff && (
               <button
                 type="button"
                 onClick={() => setMatOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F]"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#795B45] text-white text-sm font-medium hover:bg-[#453326]"
               >
                 <Plus className="w-4 h-4" />
                 เพิ่มเอกสาร
@@ -536,15 +536,15 @@ export const ClassroomWorkspacePage: React.FC = () => {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {materials.map((m) => (
-                <div key={m.id} className="bg-white border border-[#E0D7CB] rounded-xl p-5 space-y-3">
+                <div key={m.id} className="bg-white border border-[#E6DED3] rounded-xl p-5 space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-2.5 min-w-0">
-                      <FolderOpen className="w-5 h-5 text-[#8B6B52] shrink-0 mt-0.5" />
+                      <FolderOpen className="w-5 h-5 text-[#795B45] shrink-0 mt-0.5" />
                       <div className="min-w-0">
-                        <p className="text-xs text-[#8B6B52] font-medium">
+                        <p className="text-xs text-[#795B45] font-medium">
                           {MATERIAL_CATEGORY_LABELS_TH[m.category]}
                         </p>
-                        <h4 className="text-sm font-semibold text-[#302820] truncate">{m.title}</h4>
+                        <h4 className="text-sm font-semibold text-[#342A23] truncate">{m.title}</h4>
                       </div>
                     </div>
                     {isStaff && (
@@ -560,20 +560,20 @@ export const ClassroomWorkspacePage: React.FC = () => {
                           }
                         }}
                         aria-label={`ลบเอกสาร ${m.title}`}
-                        className="text-[#87796C] hover:text-[#9B4B44]"
+                        className="text-[#887A6D] hover:text-[#B66D62]"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     )}
                   </div>
-                  {m.description && <p className="text-xs text-[#87796C] leading-relaxed">{m.description}</p>}
+                  {m.description && <p className="text-xs text-[#887A6D] leading-relaxed">{m.description}</p>}
                   <div className="flex items-center justify-between pt-2 border-t border-[#F5F1EA] text-xs">
-                    <span className="text-[#87796C] tabular-nums">โดย {m.addedByName}</span>
+                    <span className="text-[#887A6D] tabular-nums">โดย {m.addedByName}</span>
                     <a
                       href={m.webViewLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-medium text-[#8B6B52] hover:underline"
+                      className="inline-flex items-center gap-1 font-medium text-[#795B45] hover:underline"
                     >
                       เปิดใน Drive / ลิงก์
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -590,12 +590,12 @@ export const ClassroomWorkspacePage: React.FC = () => {
       {tab === 'calendar' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <h3 className="text-lg font-semibold text-[#302820]">ปฏิทินและนัดหมายกลุ่ม</h3>
+            <h3 className="text-lg font-semibold text-[#342A23]">ปฏิทินและนัดหมายกลุ่ม</h3>
             {isStaff && (
               <button
                 type="button"
                 onClick={() => setEvtOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F]"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#795B45] text-white text-sm font-medium hover:bg-[#453326]"
               >
                 <Plus className="w-4 h-4" />
                 เพิ่มกิจกรรม
@@ -609,15 +609,15 @@ export const ClassroomWorkspacePage: React.FC = () => {
               description="เพิ่มวันสอบ นัดติว หรือกำหนดส่งงานสำคัญร่วมกับเพื่อนในกลุ่ม"
             />
           ) : (
-            <div className="bg-white border border-[#E0D7CB] rounded-2xl divide-y divide-[#EBE4DA]">
+            <div className="bg-white border border-[#E6DED3] rounded-2xl divide-y divide-[#EEE7DD]">
               {events.map((ev) => (
                 <div key={ev.id} className="p-4 flex items-start justify-between gap-4">
                   <div className="space-y-0.5">
-                    <p className="text-xs font-medium text-[#8B6B52] tabular-nums">
+                    <p className="text-xs font-medium text-[#795B45] tabular-nums">
                       {EVENT_TYPE_LABELS_TH[ev.type]} · {formatThaiDateTime(ev.startAt)}
                     </p>
-                    <h4 className="text-sm font-semibold text-[#302820]">{ev.title}</h4>
-                    {ev.description && <p className="text-xs text-[#87796C]">{ev.description}</p>}
+                    <h4 className="text-sm font-semibold text-[#342A23]">{ev.title}</h4>
+                    {ev.description && <p className="text-xs text-[#887A6D]">{ev.description}</p>}
                   </div>
                   {isStaff && (
                     <button
@@ -632,7 +632,7 @@ export const ClassroomWorkspacePage: React.FC = () => {
                         }
                       }}
                       aria-label={`ลบกิจกรรม ${ev.title}`}
-                      className="text-[#87796C] hover:text-[#9B4B44]"
+                      className="text-[#887A6D] hover:text-[#B66D62]"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -657,21 +657,21 @@ export const ClassroomWorkspacePage: React.FC = () => {
       <Modal open={matOpen} onClose={() => setMatOpen(false)} title="เพิ่มเอกสารการเรียน">
         <form onSubmit={handleAddMaterial} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-[#302820]">ชื่อเอกสาร *</label>
+            <label className="text-sm font-medium text-[#342A23]">ชื่อเอกสาร *</label>
             <input
               required
               value={matTitle}
               onChange={(e) => setMatTitle(e.target.value)}
               placeholder="เช่น สไลด์บทที่ 1 การเคลื่อนที่"
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm"
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-[#302820]">หมวดหมู่</label>
+            <label className="text-sm font-medium text-[#342A23]">หมวดหมู่</label>
             <select
               value={matCategory}
               onChange={(e) => setMatCategory(e.target.value as MaterialCategory)}
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] bg-white text-sm"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] bg-white text-sm"
             >
               {Object.entries(MATERIAL_CATEGORY_LABELS_TH).map(([k, v]) => (
                 <option key={k} value={k}>
@@ -681,36 +681,36 @@ export const ClassroomWorkspacePage: React.FC = () => {
             </select>
           </div>
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-[#302820]">ลิงก์ Google Drive หรือ URL *</label>
+            <label className="text-sm font-medium text-[#342A23]">ลิงก์ Google Drive หรือ URL *</label>
             <input
               type="url"
               required
               value={matUrl}
               onChange={(e) => setMatUrl(e.target.value)}
               placeholder="https://drive.google.com/..."
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm"
             />
-            <p className="text-xs text-[#87796C]">
+            <p className="text-xs text-[#887A6D]">
               กรุณาตรวจสอบสิทธิ์การแชร์ไฟล์ใน Google Drive ให้เพื่อนในกลุ่มสามารถเปิดดูได้
             </p>
           </div>
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-[#302820]">คำอธิบายเพิ่มเติม</label>
+            <label className="text-sm font-medium text-[#342A23]">คำอธิบายเพิ่มเติม</label>
             <textarea
               rows={2}
               value={matDesc}
               onChange={(e) => setMatDesc(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm resize-none"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm resize-none"
             />
           </div>
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setMatOpen(false)} className="px-4 py-2 rounded-lg border border-[#E0D7CB] text-sm">
+            <button type="button" onClick={() => setMatOpen(false)} className="px-4 py-2 rounded-lg border border-[#E6DED3] text-sm">
               ยกเลิก
             </button>
             <button
               type="submit"
               disabled={matSaving}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#795B45] text-white text-sm font-medium"
             >
               {matSaving && <Loader2 className="w-4 h-4 animate-spin" />}
               บันทึกเอกสาร
@@ -723,22 +723,22 @@ export const ClassroomWorkspacePage: React.FC = () => {
       <Modal open={evtOpen} onClose={() => setEvtOpen(false)} title="เพิ่มกิจกรรมหรือวันสอบ">
         <form onSubmit={handleAddEvent} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-[#302820]">ชื่อกิจกรรม *</label>
+            <label className="text-sm font-medium text-[#342A23]">ชื่อกิจกรรม *</label>
             <input
               required
               value={evtTitle}
               onChange={(e) => setEvtTitle(e.target.value)}
               placeholder="เช่น สอบกลางภาค วิชาฟิสิกส์"
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm"
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-[#302820]">ประเภท</label>
+              <label className="text-sm font-medium text-[#342A23]">ประเภท</label>
               <select
                 value={evtType}
                 onChange={(e) => setEvtType(e.target.value as CalendarEventType)}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] bg-white text-sm"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] bg-white text-sm"
               >
                 <option value="exam">สอบ</option>
                 <option value="event">กิจกรรมกลุ่ม</option>
@@ -747,33 +747,33 @@ export const ClassroomWorkspacePage: React.FC = () => {
               </select>
             </div>
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-[#302820]">วันและเวลา (ไทย)</label>
+              <label className="text-sm font-medium text-[#342A23]">วันและเวลา (ไทย)</label>
               <input
                 type="datetime-local"
                 required
                 value={evtStart}
                 onChange={(e) => setEvtStart(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm"
               />
             </div>
           </div>
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-[#302820]">รายละเอียด</label>
+            <label className="text-sm font-medium text-[#342A23]">รายละเอียด</label>
             <textarea
               rows={2}
               value={evtDesc}
               onChange={(e) => setEvtDesc(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm resize-none"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm resize-none"
             />
           </div>
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setEvtOpen(false)} className="px-4 py-2 rounded-lg border border-[#E0D7CB] text-sm">
+            <button type="button" onClick={() => setEvtOpen(false)} className="px-4 py-2 rounded-lg border border-[#E6DED3] text-sm">
               ยกเลิก
             </button>
             <button
               type="submit"
               disabled={evtSaving}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#795B45] text-white text-sm font-medium"
             >
               {evtSaving && <Loader2 className="w-4 h-4 animate-spin" />}
               เพิ่มกิจกรรม

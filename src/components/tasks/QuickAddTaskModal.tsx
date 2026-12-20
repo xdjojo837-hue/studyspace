@@ -74,7 +74,7 @@ export const QuickAddTaskModal: React.FC = () => {
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-[#302820] mb-1.5">
+          <label className="block text-sm font-medium text-[#342A23] mb-1.5">
             ชื่องาน / การบ้าน *
           </label>
           <input
@@ -84,17 +84,17 @@ export const QuickAddTaskModal: React.FC = () => {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="เช่น ทำแบบฝึกหัดบทที่ 4 หน้า 82"
-            className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] bg-[#FAF7F2] text-sm text-[#302820] focus:bg-white focus:border-[#8B6B52] outline-none"
+            className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] bg-[#FAF6F0] text-sm text-[#342A23] focus:bg-white focus:border-[#795B45] outline-none"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-sm font-medium text-[#302820] mb-1.5">รายวิชา</label>
+            <label className="block text-sm font-medium text-[#342A23] mb-1.5">รายวิชา</label>
             <select
               value={subjectId}
               onChange={(e) => setSubjectId(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-lg border border-[#E0D7CB] bg-[#FAF7F2] text-sm text-[#302820] focus:bg-white focus:border-[#8B6B52] outline-none"
+              className="w-full px-3 py-2.5 rounded-lg border border-[#E6DED3] bg-[#FAF6F0] text-sm text-[#342A23] focus:bg-white focus:border-[#795B45] outline-none"
             >
               <option value="">ไม่ระบุรายวิชา</option>
               {subjects.map((s) => (
@@ -106,11 +106,11 @@ export const QuickAddTaskModal: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#302820] mb-1.5">ประเภท</label>
+            <label className="block text-sm font-medium text-[#342A23] mb-1.5">ประเภท</label>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as HomeworkCategory)}
-              className="w-full px-3 py-2.5 rounded-lg border border-[#E0D7CB] bg-[#FAF7F2] text-sm text-[#302820] focus:bg-white focus:border-[#8B6B52] outline-none"
+              className="w-full px-3 py-2.5 rounded-lg border border-[#E6DED3] bg-[#FAF6F0] text-sm text-[#342A23] focus:bg-white focus:border-[#795B45] outline-none"
             >
               {(Object.keys(HOMEWORK_CATEGORY_LABELS_TH) as HomeworkCategory[]).map((key) => (
                 <option key={key} value={key}>
@@ -123,28 +123,28 @@ export const QuickAddTaskModal: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-sm font-medium text-[#302820] mb-1.5">วันกำหนดส่ง</label>
+            <label className="block text-sm font-medium text-[#342A23] mb-1.5">วันกำหนดส่ง</label>
             <input
               type="date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-lg border border-[#E0D7CB] bg-[#FAF7F2] text-sm text-[#302820] focus:bg-white focus:border-[#8B6B52] outline-none"
+              className="w-full px-3 py-2.5 rounded-lg border border-[#E6DED3] bg-[#FAF6F0] text-sm text-[#342A23] focus:bg-white focus:border-[#795B45] outline-none"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#302820] mb-1.5">เวลา</label>
+            <label className="block text-sm font-medium text-[#342A23] mb-1.5">เวลา</label>
             <input
               type="time"
               value={dueTime}
               onChange={(e) => setDueTime(e.target.value)}
               disabled={!dueDate}
-              className="w-full px-3 py-2.5 rounded-lg border border-[#E0D7CB] bg-[#FAF7F2] text-sm text-[#302820] focus:bg-white focus:border-[#8B6B52] outline-none disabled:opacity-50"
+              className="w-full px-3 py-2.5 rounded-lg border border-[#E6DED3] bg-[#FAF6F0] text-sm text-[#342A23] focus:bg-white focus:border-[#795B45] outline-none disabled:opacity-50"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-[#302820] mb-1.5">ความสำคัญ</label>
+          <label className="block text-sm font-medium text-[#342A23] mb-1.5">ความสำคัญ</label>
           <div className="grid grid-cols-3 gap-2">
             {(['low', 'medium', 'high'] as AssignmentPriority[]).map((p) => (
               <button
@@ -153,8 +153,8 @@ export const QuickAddTaskModal: React.FC = () => {
                 onClick={() => setPriority(p)}
                 className={`py-2 rounded-lg text-sm font-medium border transition-colors ${
                   priority === p
-                    ? 'bg-[#8B6B52] text-white border-[#8B6B52]'
-                    : 'bg-white text-[#6A5D52] border-[#E0D7CB] hover:bg-[#FAF7F2]'
+                    ? 'bg-[#795B45] text-white border-[#795B45]'
+                    : 'bg-white text-[#6A5D52] border-[#E6DED3] hover:bg-[#FAF6F0]'
                 }`}
               >
                 {PRIORITY_LABELS_TH[p]}
@@ -167,14 +167,14 @@ export const QuickAddTaskModal: React.FC = () => {
           <button
             type="button"
             onClick={handleClose}
-            className="px-4 py-2 rounded-lg border border-[#E0D7CB] text-sm font-medium text-[#302820] hover:bg-[#F5F1EA]"
+            className="px-4 py-2 rounded-lg border border-[#E6DED3] text-sm font-medium text-[#342A23] hover:bg-[#F5F1EA]"
           >
             ยกเลิก
           </button>
           <button
             type="submit"
             disabled={saving || !title.trim()}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F] disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#795B45] text-white text-sm font-medium hover:bg-[#453326] disabled:opacity-60"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
             บันทึกงาน

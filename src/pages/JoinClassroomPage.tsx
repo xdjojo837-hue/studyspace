@@ -116,15 +116,15 @@ export const JoinClassroomPage: React.FC = () => {
   return (
     <div className="max-w-xl mx-auto space-y-6">
       <div className="space-y-1">
-        <h2 className="text-2xl font-semibold text-[#302820]">เข้าร่วมกลุ่มเรียน</h2>
-        <p className="text-sm text-[#87796C]">
+        <h2 className="text-2xl font-semibold text-[#342A23]">เข้าร่วมกลุ่มเรียน</h2>
+        <p className="text-sm text-[#887A6D]">
           กรอกรหัสเชิญ 8 หลักหรือวางลิงก์คำเชิญจากเพื่อนหรือเจ้าของกลุ่ม ผู้ที่เข้าร่วมผ่านคำเชิญจะได้รับสิทธิ์เป็นสมาชิกกลุ่มโดยอัตโนมัติ
         </p>
       </div>
 
-      <form onSubmit={handleLookup} className="bg-white border border-[#E0D7CB] rounded-2xl p-6 space-y-4">
+      <form onSubmit={handleLookup} className="bg-white border border-[#E6DED3] rounded-2xl p-6 space-y-4">
         <div className="space-y-1.5">
-          <label htmlFor="join-input" className="block text-sm font-medium text-[#302820]">
+          <label htmlFor="join-input" className="block text-sm font-medium text-[#342A23]">
             รหัสกลุ่ม หรือ ลิงก์คำเชิญ
           </label>
           <div className="flex flex-col sm:flex-row gap-2.5">
@@ -134,12 +134,12 @@ export const JoinClassroomPage: React.FC = () => {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="เช่น K7P9M2XQ หรือวาง https://.../join?class=...&invite=..."
-              className="flex-1 px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm text-[#302820] focus:border-[#8B6B52] outline-none"
+              className="flex-1 px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm text-[#342A23] focus:border-[#795B45] outline-none"
             />
             <button
               type="submit"
               disabled={checking || !input.trim()}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F] disabled:opacity-50 shrink-0"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#795B45] text-white text-sm font-medium hover:bg-[#453326] disabled:opacity-50 shrink-0"
             >
               {checking ? <Loader2 className="w-4 h-4 animate-spin" /> : <KeyRound className="w-4 h-4" />}
               ตรวจสอบ
@@ -147,48 +147,48 @@ export const JoinClassroomPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 text-xs text-[#87796C]">
+        <div className="flex flex-wrap items-center gap-4 text-xs text-[#887A6D]">
           <span className="inline-flex items-center gap-1.5">
-            <Link2 className="w-3.5 h-3.5 text-[#8B6B52]" />
+            <Link2 className="w-3.5 h-3.5 text-[#795B45]" />
             รองรับลิงก์คำเชิญและรหัสสั้น
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <ShieldAlert className="w-3.5 h-3.5 text-[#8B6B52]" />
+            <ShieldAlert className="w-3.5 h-3.5 text-[#795B45]" />
             จำกัดไม่เกิน 50 คนต่อกลุ่ม
           </span>
         </div>
       </form>
 
       {checking && (
-        <div className="bg-white border border-[#E0D7CB] rounded-2xl p-6 flex items-center justify-center gap-3 text-sm text-[#87796C]">
-          <Loader2 className="w-5 h-5 animate-spin text-[#8B6B52]" />
+        <div className="bg-white border border-[#E6DED3] rounded-2xl p-6 flex items-center justify-center gap-3 text-sm text-[#887A6D]">
+          <Loader2 className="w-5 h-5 animate-spin text-[#795B45]" />
           กำลังตรวจสอบคำเชิญ...
         </div>
       )}
 
       {error && (
-        <div className="p-4 rounded-xl bg-[#F9ECEA] border border-[#E6C5C1] text-sm text-[#9B4B44] leading-relaxed">
+        <div className="p-4 rounded-xl bg-[#F9ECEA] border border-[#E6C5C1] text-sm text-[#B66D62] leading-relaxed">
           {error}
         </div>
       )}
 
       {preview && (
-        <div className="bg-white border border-[#E0D7CB] rounded-2xl p-6 space-y-5">
+        <div className="bg-white border border-[#E6DED3] rounded-2xl p-6 space-y-5">
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1">
-              <p className="text-xs font-medium text-[#8B6B52]">
+              <p className="text-xs font-medium text-[#795B45]">
                 {preview.subject || 'กลุ่มเรียน StudySpace'}
                 {preview.gradeLevel ? ` · ${preview.gradeLevel}` : ''}
               </p>
-              <h3 className="text-xl font-semibold text-[#302820]">{preview.classroomName}</h3>
-              <p className="text-sm text-[#87796C]">
+              <h3 className="text-xl font-semibold text-[#342A23]">{preview.classroomName}</h3>
+              <p className="text-sm text-[#887A6D]">
                 เจ้าของกลุ่ม: {preview.teacherName || 'เจ้าของกลุ่ม'}
                 {preview.roomNumber ? ` · ${preview.roomNumber}` : ''}
               </p>
             </div>
             <span
               className={`text-xs font-medium whitespace-nowrap ${
-                preview.state === 'active' ? 'text-[#4F7259]' : 'text-[#9B4B44]'
+                preview.state === 'active' ? 'text-[#71866C]' : 'text-[#B66D62]'
               }`}
             >
               {preview.state === 'active'
@@ -199,8 +199,8 @@ export const JoinClassroomPage: React.FC = () => {
             </span>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#EBE4DA] text-xs text-[#87796C] space-y-1">
-            <p className="tabular-nums">รหัสเชิญ: <span className="font-mono font-semibold text-[#302820]">{preview.code}</span></p>
+          <div className="p-3.5 rounded-xl bg-[#FAF6F0] border border-[#EEE7DD] text-xs text-[#887A6D] space-y-1">
+            <p className="tabular-nums">รหัสเชิญ: <span className="font-mono font-semibold text-[#342A23]">{preview.code}</span></p>
             <p className="tabular-nums">หมดอายุ: {formatThaiDateTime(preview.expiresAt)}</p>
             <p>บทบาทเมื่อเข้าร่วม: สมาชิกกลุ่ม</p>
           </div>
@@ -212,7 +212,7 @@ export const JoinClassroomPage: React.FC = () => {
                 setPendingJoin(null);
                 openClassroom(preview.classroomId, 'sharedTasks');
               }}
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#4F7259] text-white text-sm font-medium hover:bg-[#3F5C47]"
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#71866C] text-white text-sm font-medium hover:bg-[#3F5C47]"
             >
               <CheckCircle2 className="w-4 h-4" />
               คุณเป็นสมาชิกอยู่แล้ว — เปิดกลุ่ม
@@ -226,7 +226,7 @@ export const JoinClassroomPage: React.FC = () => {
                   setPreview(null);
                   setError(null);
                 }}
-                className="flex-1 py-2.5 rounded-lg border border-[#E0D7CB] text-sm font-medium text-[#302820] hover:bg-[#F5F1EA]"
+                className="flex-1 py-2.5 rounded-lg border border-[#E6DED3] text-sm font-medium text-[#342A23] hover:bg-[#F5F1EA]"
               >
                 ยกเลิก
               </button>
@@ -234,7 +234,7 @@ export const JoinClassroomPage: React.FC = () => {
                 type="button"
                 disabled={joining || preview.state !== 'active'}
                 onClick={handleConfirmJoin}
-                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F] disabled:opacity-50"
+                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#795B45] text-white text-sm font-medium hover:bg-[#453326] disabled:opacity-50"
               >
                 {joining ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
                 ยืนยันเข้าร่วมกลุ่ม

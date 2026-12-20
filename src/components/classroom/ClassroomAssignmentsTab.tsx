@@ -232,8 +232,8 @@ export const ClassroomAssignmentsTab: React.FC<{
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h3 className="text-lg font-semibold text-[#302820]">งานที่มอบหมายและการบ้าน</h3>
-          <p className="text-xs text-[#87796C]">
+          <h3 className="text-lg font-semibold text-[#342A23]">งานที่มอบหมายและการบ้าน</h3>
+          <p className="text-xs text-[#887A6D]">
             {isTeacher
               ? 'มอบหมายงาน แนบไฟล์ Google Drive และตรวจงานนักเรียนแยกรายบุคคล'
               : 'ดูรายละเอียดการบ้าน ส่งลิงก์เอกสาร Google Drive และตรวจสอบข้อเสนอแนะจากครู'}
@@ -243,7 +243,7 @@ export const ClassroomAssignmentsTab: React.FC<{
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F] whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#795B45] text-white text-sm font-medium hover:bg-[#453326] whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             มอบหมายงานใหม่
@@ -265,7 +265,7 @@ export const ClassroomAssignmentsTab: React.FC<{
               <button
                 type="button"
                 onClick={() => setCreateOpen(true)}
-                className="px-4 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F]"
+                className="px-4 py-2 rounded-lg bg-[#795B45] text-white text-sm font-medium hover:bg-[#453326]"
               >
                 มอบหมายงานแรก
               </button>
@@ -280,20 +280,20 @@ export const ClassroomAssignmentsTab: React.FC<{
             return (
               <article
                 key={asg.id}
-                className="bg-white border border-[#E0D7CB] rounded-2xl p-5 space-y-4"
+                className="bg-white border border-[#E6DED3] rounded-2xl p-5 space-y-4"
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="space-y-1 min-w-0">
-                    <p className="text-xs text-[#87796C] tabular-nums">
+                    <p className="text-xs text-[#887A6D] tabular-nums">
                       {asg.subject} · ความสำคัญ: {PRIORITY_LABELS_TH[asg.priority]} · ครบกำหนด{' '}
                       {formatThaiDateTime(asg.dueAt)} ({getRelativeThaiDueLabel(asg.dueAt)})
                     </p>
-                    <h4 className="text-base font-semibold text-[#302820]">{asg.title}</h4>
+                    <h4 className="text-base font-semibold text-[#342A23]">{asg.title}</h4>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
                     {!isTeacher && <StatusText status={status} />}
                     {typeof asg.maxScore === 'number' && (
-                      <span className="text-xs text-[#87796C] tabular-nums">
+                      <span className="text-xs text-[#887A6D] tabular-nums">
                         {sub?.score !== undefined ? `${sub.score} / ` : ''}
                         {asg.maxScore} คะแนน
                       </span>
@@ -319,14 +319,14 @@ export const ClassroomAssignmentsTab: React.FC<{
                 )}
 
                 <div className="pt-3 border-t border-[#F5F1EA] flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs text-[#87796C]">ผู้มอบหมาย: {asg.teacherName}</span>
+                  <span className="text-xs text-[#887A6D]">ผู้มอบหมาย: {asg.teacherName}</span>
                   <div className="flex items-center gap-2">
                     {isTeacher ? (
                       <>
                         <button
                           type="button"
                           onClick={() => void openReviewModal(asg)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#8B6B52] text-white text-xs font-medium hover:bg-[#74563F]"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#795B45] text-white text-xs font-medium hover:bg-[#453326]"
                         >
                           <Users className="w-3.5 h-3.5" />
                           ตรวจงานนักเรียน
@@ -335,7 +335,7 @@ export const ClassroomAssignmentsTab: React.FC<{
                           type="button"
                           onClick={() => setDeleteTarget(asg)}
                           aria-label={`ลบงาน ${asg.title}`}
-                          className="p-2 rounded-lg border border-[#E0D7CB] text-[#87796C] hover:text-[#9B4B44] hover:border-[#E6C5C1]"
+                          className="p-2 rounded-lg border border-[#E6DED3] text-[#887A6D] hover:text-[#B66D62] hover:border-[#E6C5C1]"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -345,7 +345,7 @@ export const ClassroomAssignmentsTab: React.FC<{
                         type="button"
                         disabled={sub?.status === 'reviewed'}
                         onClick={() => openSubmitModal(asg)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#8B6B52] text-white text-xs font-medium hover:bg-[#74563F] disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#795B45] text-white text-xs font-medium hover:bg-[#453326] disabled:opacity-50"
                       >
                         {sub?.status === 'reviewed' ? (
                           <>
@@ -379,7 +379,7 @@ export const ClassroomAssignmentsTab: React.FC<{
       >
         <form onSubmit={handleCreate} className="space-y-4">
           <div className="space-y-1.5">
-            <label htmlFor="asg-title" className="block text-sm font-medium text-[#302820]">
+            <label htmlFor="asg-title" className="block text-sm font-medium text-[#342A23]">
               หัวข้องาน *
             </label>
             <input
@@ -389,13 +389,13 @@ export const ClassroomAssignmentsTab: React.FC<{
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="เช่น แบบฝึกหัดเรื่องกฎของนิวตัน ชุดที่ 1"
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm focus:border-[#8B6B52] outline-none"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm focus:border-[#795B45] outline-none"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="asg-subject" className="block text-sm font-medium text-[#302820]">
+              <label htmlFor="asg-subject" className="block text-sm font-medium text-[#342A23]">
                 รายวิชา
               </label>
               <input
@@ -403,11 +403,11 @@ export const ClassroomAssignmentsTab: React.FC<{
                 required
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm focus:border-[#8B6B52] outline-none"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm focus:border-[#795B45] outline-none"
               />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="asg-due" className="block text-sm font-medium text-[#302820]">
+              <label htmlFor="asg-due" className="block text-sm font-medium text-[#342A23]">
                 กำหนดส่ง (เวลาไทย) *
               </label>
               <input
@@ -416,18 +416,18 @@ export const ClassroomAssignmentsTab: React.FC<{
                 required
                 value={dueLocal}
                 onChange={(e) => setDueLocal(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm focus:border-[#8B6B52] outline-none"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm focus:border-[#795B45] outline-none"
               />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="asg-prio" className="block text-sm font-medium text-[#302820]">
+              <label htmlFor="asg-prio" className="block text-sm font-medium text-[#342A23]">
                 ระดับความสำคัญ
               </label>
               <select
                 id="asg-prio"
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as AssignmentPriority)}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] bg-white text-sm focus:border-[#8B6B52] outline-none"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] bg-white text-sm focus:border-[#795B45] outline-none"
               >
                 <option value="low">ปกติ</option>
                 <option value="medium">ปานกลาง</option>
@@ -435,7 +435,7 @@ export const ClassroomAssignmentsTab: React.FC<{
               </select>
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="asg-score" className="block text-sm font-medium text-[#302820]">
+              <label htmlFor="asg-score" className="block text-sm font-medium text-[#342A23]">
                 คะแนนเต็ม
               </label>
               <input
@@ -445,13 +445,13 @@ export const ClassroomAssignmentsTab: React.FC<{
                 max={1000}
                 value={maxScore}
                 onChange={(e) => setMaxScore(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm focus:border-[#8B6B52] outline-none tabular-nums"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm focus:border-[#795B45] outline-none tabular-nums"
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="asg-desc" className="block text-sm font-medium text-[#302820]">
+            <label htmlFor="asg-desc" className="block text-sm font-medium text-[#342A23]">
               คำชี้แจงรายละเอียด
             </label>
             <textarea
@@ -461,24 +461,24 @@ export const ClassroomAssignmentsTab: React.FC<{
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="อธิบายขั้นตอนการทำ วิธีส่งงาน หรือเกณฑ์การให้คะแนน"
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm focus:border-[#8B6B52] outline-none resize-none"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm focus:border-[#795B45] outline-none resize-none"
             />
           </div>
 
           <DriveAttachmentEditor attachments={attachments} onChange={setAttachments} />
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-[#EBE4DA]">
+          <div className="flex justify-end gap-3 pt-3 border-t border-[#EEE7DD]">
             <button
               type="button"
               onClick={() => setCreateOpen(false)}
-              className="px-4 py-2 rounded-lg border border-[#E0D7CB] text-sm font-medium text-[#302820]"
+              className="px-4 py-2 rounded-lg border border-[#E6DED3] text-sm font-medium text-[#342A23]"
             >
               ยกเลิก
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F] disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#795B45] text-white text-sm font-medium hover:bg-[#453326] disabled:opacity-60"
             >
               {saving && <Loader2 className="w-4 h-4 animate-spin" />}
               เผยแพร่งาน
@@ -497,7 +497,7 @@ export const ClassroomAssignmentsTab: React.FC<{
       >
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <label htmlFor="sub-note" className="block text-sm font-medium text-[#302820]">
+            <label htmlFor="sub-note" className="block text-sm font-medium text-[#342A23]">
               บันทึกข้อความถึงครู
             </label>
             <textarea
@@ -507,16 +507,16 @@ export const ClassroomAssignmentsTab: React.FC<{
               value={subNote}
               onChange={(e) => setSubNote(e.target.value)}
               placeholder="เขียนหมายเหตุหรือสรุปงานที่แนบมา"
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm focus:border-[#8B6B52] outline-none resize-none"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm focus:border-[#795B45] outline-none resize-none"
             />
           </div>
           <DriveAttachmentEditor attachments={subAttachments} onChange={setSubAttachments} />
-          <div className="flex flex-wrap justify-end gap-2.5 pt-3 border-t border-[#EBE4DA]">
+          <div className="flex flex-wrap justify-end gap-2.5 pt-3 border-t border-[#EEE7DD]">
             <button
               type="button"
               disabled={submitting}
               onClick={() => void handleStudentSubmit('in_progress')}
-              className="px-4 py-2 rounded-lg border border-[#E0D7CB] text-sm font-medium text-[#302820] hover:bg-[#F5F1EA]"
+              className="px-4 py-2 rounded-lg border border-[#E6DED3] text-sm font-medium text-[#342A23] hover:bg-[#F5F1EA]"
             >
               บันทึกเป็นกำลังทำ
             </button>
@@ -524,7 +524,7 @@ export const ClassroomAssignmentsTab: React.FC<{
               type="button"
               disabled={submitting}
               onClick={() => void handleStudentSubmit('submitted')}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F] disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#795B45] text-white text-sm font-medium hover:bg-[#453326] disabled:opacity-60"
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
               ยืนยันส่งงาน
@@ -545,17 +545,17 @@ export const ClassroomAssignmentsTab: React.FC<{
         maxWidth="max-w-2xl"
       >
         {reviewLoading ? (
-          <div className="py-10 flex items-center justify-center gap-2 text-sm text-[#87796C]">
-            <Loader2 className="w-5 h-5 animate-spin text-[#8B6B52]" />
+          <div className="py-10 flex items-center justify-center gap-2 text-sm text-[#887A6D]">
+            <Loader2 className="w-5 h-5 animate-spin text-[#795B45]" />
             กำลังโหลดรายการส่งงาน...
           </div>
         ) : studentMembers.length === 0 ? (
-          <p className="text-sm text-[#87796C] py-6 text-center">
+          <p className="text-sm text-[#887A6D] py-6 text-center">
             ยังไม่มีนักเรียนในห้องเรียนนี้ กรุณาแชร์ลิงก์คำเชิญให้นักเรียนเข้าร่วมก่อน
           </p>
         ) : (
           <div className="space-y-4">
-            <div className="divide-y divide-[#EBE4DA] border border-[#E0D7CB] rounded-xl overflow-hidden">
+            <div className="divide-y divide-[#EEE7DD] border border-[#E6DED3] rounded-xl overflow-hidden">
               {studentMembers.map((student) => {
                 const s = reviewSubs.find((r) => r.uid === student.uid);
                 const eff = reviewAsg ? computeEffectiveStatus(reviewAsg.dueAt, s) : 'not_started';
@@ -565,8 +565,8 @@ export const ClassroomAssignmentsTab: React.FC<{
                     className="p-4 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
                     <div className="min-w-0 space-y-0.5">
-                      <p className="text-sm font-semibold text-[#302820]">{student.displayName}</p>
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#87796C]">
+                      <p className="text-sm font-semibold text-[#342A23]">{student.displayName}</p>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#887A6D]">
                         <StatusText status={eff} />
                         {s?.submittedAt && (
                           <span className="tabular-nums">· ส่งเมื่อ {formatThaiDateTime(s.submittedAt)}</span>
@@ -583,7 +583,7 @@ export const ClassroomAssignmentsTab: React.FC<{
                         setFeedback(s?.feedback || '');
                         setScoreInput(s?.score !== undefined ? String(s.score) : '');
                       }}
-                      className="px-3.5 py-1.5 rounded-lg border border-[#D9CFC2] text-xs font-medium text-[#302820] hover:bg-[#FAF7F2] shrink-0"
+                      className="px-3.5 py-1.5 rounded-lg border border-[#D9CFC2] text-xs font-medium text-[#342A23] hover:bg-[#FAF6F0] shrink-0"
                     >
                       {s?.status === 'reviewed' ? 'แก้ไขการตรวจ' : 'ดูงานและให้คะแนน'}
                     </button>
@@ -595,26 +595,26 @@ export const ClassroomAssignmentsTab: React.FC<{
             {selectedStudent && (
               <form
                 onSubmit={handleSaveReview}
-                className="p-5 rounded-xl bg-[#FAF7F2] border border-[#E0D7CB] space-y-4"
+                className="p-5 rounded-xl bg-[#FAF6F0] border border-[#E6DED3] space-y-4"
               >
-                <h4 className="text-sm font-semibold text-[#302820]">
+                <h4 className="text-sm font-semibold text-[#342A23]">
                   ตรวจงานของ: {selectedStudent.displayName}
                 </h4>
                 {(() => {
                   const sub = reviewSubs.find((r) => r.uid === selectedStudent.uid);
                   if (!sub) {
-                    return <p className="text-xs text-[#87796C]">นักเรียนยังไม่ได้ส่งงาน</p>;
+                    return <p className="text-xs text-[#887A6D]">นักเรียนยังไม่ได้ส่งงาน</p>;
                   }
                   return (
                     <div className="space-y-2">
-                      {sub.note && <p className="text-sm text-[#302820] whitespace-pre-wrap">{sub.note}</p>}
+                      {sub.note && <p className="text-sm text-[#342A23] whitespace-pre-wrap">{sub.note}</p>}
                       <AttachmentList items={sub.attachments} />
                     </div>
                   );
                 })()}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="space-y-1">
-                    <label className="text-xs font-medium text-[#302820]">
+                    <label className="text-xs font-medium text-[#342A23]">
                       คะแนน {reviewAsg?.maxScore ? `(เต็ม ${reviewAsg.maxScore})` : ''}
                     </label>
                     <input
@@ -623,17 +623,17 @@ export const ClassroomAssignmentsTab: React.FC<{
                       max={reviewAsg?.maxScore ?? 1000}
                       value={scoreInput}
                       onChange={(e) => setScoreInput(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg border border-[#E0D7CB] bg-white text-sm tabular-nums"
+                      className="w-full px-3 py-2 rounded-lg border border-[#E6DED3] bg-white text-sm tabular-nums"
                     />
                   </div>
                   <div className="space-y-1 sm:col-span-2">
-                    <label className="text-xs font-medium text-[#302820]">ข้อเสนอแนะถึงนักเรียน</label>
+                    <label className="text-xs font-medium text-[#342A23]">ข้อเสนอแนะถึงนักเรียน</label>
                     <input
                       type="text"
                       value={feedback}
                       onChange={(e) => setFeedback(e.target.value)}
                       placeholder="เช่น ทำได้ดีมาก ลองทบทวนข้อ 3 เพิ่มเติม"
-                      className="w-full px-3 py-2 rounded-lg border border-[#E0D7CB] bg-white text-sm"
+                      className="w-full px-3 py-2 rounded-lg border border-[#E6DED3] bg-white text-sm"
                     />
                   </div>
                 </div>
@@ -641,14 +641,14 @@ export const ClassroomAssignmentsTab: React.FC<{
                   <button
                     type="button"
                     onClick={() => setSelectedStudent(null)}
-                    className="px-3.5 py-2 rounded-lg border border-[#E0D7CB] bg-white text-xs font-medium text-[#302820]"
+                    className="px-3.5 py-2 rounded-lg border border-[#E6DED3] bg-white text-xs font-medium text-[#342A23]"
                   >
                     ยกเลิก
                   </button>
                   <button
                     type="submit"
                     disabled={reviewing}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#4F7259] text-white text-xs font-medium hover:bg-[#3F5C47] disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#71866C] text-white text-xs font-medium hover:bg-[#3F5C47] disabled:opacity-60"
                   >
                     {reviewing && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                     ทำเครื่องหมายว่าตรวจแล้ว

@@ -24,12 +24,12 @@ const StudySpaceRouter: React.FC = () => {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#F5F1EA] flex flex-col items-center justify-center gap-3 text-[#87796C]">
-        <div className="w-11 h-11 rounded-xl bg-[#8B6B52] text-white flex items-center justify-center">
+      <div className="min-h-screen bg-[#F5F1EA] flex flex-col items-center justify-center gap-3 text-[#887A6D]">
+        <div className="w-11 h-11 rounded-xl bg-[#795B45] text-white flex items-center justify-center">
           <BookOpen className="w-5 h-5" />
         </div>
         <div className="inline-flex items-center gap-2 text-sm">
-          <Loader2 className="w-4 h-4 animate-spin text-[#8B6B52]" />
+          <Loader2 className="w-4 h-4 animate-spin text-[#795B45]" />
           <span>กำลังโหลด StudySpace...</span>
         </div>
       </div>

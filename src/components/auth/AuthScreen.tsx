@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, Calendar, CheckCircle2, FolderKanban, Loader2, ShieldCheck } from 'lucide-react';
+import { Calendar, CheckCircle2, Coffee, FolderKanban, Loader2, ShieldCheck } from 'lucide-react';
 import {
   loginWithEmail,
   registerWithEmail,
@@ -8,10 +8,11 @@ import {
 } from '../../services/authentication/authService';
 import { getThaiErrorMessage } from '../../services/firebase/config';
 import { useApp } from '../../contexts/AppContext';
+import { SafeImage } from '../ui/Common';
 
 type AuthMode = 'login' | 'register' | 'forgot';
 
-const HERO_IMAGE = '/src/assets/images/studyspace_auth_hero_1797682267544.jpg';
+const HERO_IMAGE = '/assets/cafe/cafe_table_hero.jpg';
 
 function isMobileInAppBrowser(): boolean {
   if (typeof navigator === 'undefined') return false;
@@ -123,21 +124,21 @@ export const AuthScreen: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#F5F1EA] flex flex-col">
       {/* Minimal single-row header */}
-      <header className="w-full max-w-[1200px] mx-auto px-6 py-4 flex items-center justify-between">
+      <header className="w-full max-w-[1200px] mx-auto px-5 sm:px-6 py-4 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#8B6B52] text-white flex items-center justify-center">
-            <BookOpen className="w-4 h-4" />
+          <div className="w-8 h-8 rounded-[10px] bg-[#795B45] text-[#FFFEFB] flex items-center justify-center shadow-xs">
+            <Coffee className="w-4 h-4" />
           </div>
-          <span className="font-display font-semibold text-lg tracking-tight text-[#302820] whitespace-nowrap">
+          <span className="font-display font-semibold text-lg tracking-tight text-[#342A23] whitespace-nowrap">
             StudySpace
           </span>
         </div>
-        <div className="flex items-center gap-6 text-sm text-[#87796C]">
-          <span className="hidden sm:inline">สมุดวางแผนการบ้านและเวลาเรียนส่วนตัว</span>
+        <div className="flex items-center gap-5 text-sm text-[#887A6D]">
+          <span className="hidden sm:inline">มุมวางแผนการบ้านและเวลาเรียนส่วนตัว</span>
           <button
             type="button"
             onClick={() => setMode(mode === 'register' ? 'login' : 'register')}
-            className="font-medium text-[#8B6B52] hover:text-[#74563F] transition-colors whitespace-nowrap"
+            className="cafe-press font-medium text-[#795B45] hover:text-[#453326] whitespace-nowrap"
           >
             {mode === 'register' ? 'เข้าสู่ระบบ' : 'สร้างบัญชีใหม่'}
           </button>
@@ -145,79 +146,79 @@ export const AuthScreen: React.FC = () => {
       </header>
 
       {/* Main split workspace */}
-      <main className="flex-1 w-full max-w-[1200px] mx-auto px-6 py-4 lg:py-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-        {/* Left: Calm Editorial Overview */}
-        <section className="order-2 lg:order-1 lg:col-span-7 space-y-5 lg:space-y-6">
+      <main className="flex-1 w-full max-w-[1200px] mx-auto px-5 sm:px-6 py-4 lg:py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        {/* Left: Calm Café Editorial Overview */}
+        <section className="order-2 lg:order-1 lg:col-span-7 space-y-6 cafe-page-enter">
           <div className="space-y-3">
-            <p className="text-xs font-medium tracking-wide text-[#8B6B52]">
-              รู้ว่าต้องทำอะไร · รู้ว่าควรทำเมื่อไหร่ · มีสมาธิกับสิ่งที่อยู่ตรงหน้า
+            <p className="text-xs font-medium tracking-wide text-[#795B45]">
+              คาเฟ่ส่วนตัวที่คุณวางทุกงานให้เข้าที่
             </p>
-            <h1 className="text-2xl sm:text-3xl lg:text-[40px] font-semibold text-[#302820] leading-[1.28] tracking-tight">
-              พื้นที่จัดการการบ้าน รายวิชา และเวลาอ่านหนังสือส่วนตัวของคุณ
+            <h1 className="text-2xl sm:text-3xl lg:text-[40px] font-semibold text-[#342A23] leading-[1.28] tracking-tight">
+              พื้นที่จัดการการบ้าน รายวิชา และเวลาอ่านหนังสืออย่างสงบ
             </h1>
-            <p className="text-sm sm:text-base text-[#87796C] max-w-xl leading-relaxed">
-              รวมงานที่ต้องส่ง ตารางเรียน บันทึกสรุป โหมดโฟกัส และสถิติการเรียนไว้ในที่เดียว พร้อมตัวเลือกแชร์การบ้านในกลุ่มเพื่อนส่วนตัวเมื่อต้องการ
+            <p className="text-sm sm:text-base text-[#887A6D] max-w-xl leading-relaxed">
+              รวมงานที่ต้องส่ง ตารางเรียน บันทึกสรุป โหมดโฟกัส และสถิติการเรียนไว้ในบรรยากาศอบอุ่น พร้อมตัวเลือกแชร์งานกับเพื่อนผ่านกลุ่มส่วนตัวเมื่อต้องการ
             </p>
           </div>
 
-          {/* Focal editorial visual */}
-          <div className="overflow-hidden rounded-2xl border border-[#E0D7CB] bg-[#EBE4DA] aspect-[16/9] max-h-[300px] w-full">
-            <img
-              src={HERO_IMAGE}
-              alt="โต๊ะอ่านหนังสือสไตล์มินิมอลโทนสีน้ำตาลกาแฟและครีม"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover"
-            />
-          </div>
+          {/* Focal café table photograph */}
+          <SafeImage
+            src={HERO_IMAGE}
+            alt="โต๊ะไม้ริมหน้าต่างในคาเฟ่เงียบสงบพร้อมกาแฟลาเต้ สมุดจด และแสงแดดอ่อนยามเช้า"
+            loading="eager"
+            containerClassName="rounded-2xl border border-[#E6DED3] aspect-[16/9] max-h-[320px] w-full shadow-[0_12px_32px_-14px_rgba(69,51,38,0.18)]"
+            className="w-full h-full object-cover object-center"
+            overlayClassName="absolute inset-0 bg-gradient-to-t from-[#342A23]/18 via-transparent to-transparent"
+          />
 
           {/* Clean unboxed feature highlights */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-1">
             <div className="space-y-1.5">
-              <div className="flex items-center gap-2 text-sm font-semibold text-[#302820]">
-                <FolderKanban className="w-4 h-4 text-[#8B6B52]" />
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#342A23]">
+                <FolderKanban className="w-4 h-4 text-[#795B45]" />
                 <span>การบ้านและรายวิชา</span>
               </div>
-              <p className="text-xs text-[#87796C] leading-relaxed">
-                แยกงานย่อย ตั้งความสำคัญ จัดหมวดตามวิชา และแนบลิงก์ Google Drive ของคุณได้สะดวก
+              <p className="text-xs text-[#887A6D] leading-relaxed">
+                แยกงานย่อย จัดความสำคัญ จัดหมวดตามวิชา และแนบลิงก์ Google Drive ของคุณได้สะดวก
               </p>
             </div>
             <div className="space-y-1.5">
-              <div className="flex items-center gap-2 text-sm font-semibold text-[#302820]">
-                <Calendar className="w-4 h-4 text-[#8B6B52]" />
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#342A23]">
+                <Calendar className="w-4 h-4 text-[#795B45]" />
                 <span>ปฏิทินไทยและโหมดโฟกัส</span>
               </div>
-              <p className="text-xs text-[#87796C] leading-relaxed">
-                ดูเดดไลน์เวลาประเทศไทย (พ.ศ.) จับเวลา Pomodoro พร้อมโหมดล็อกสมาธิและเสียงบรรยากาศ
+              <p className="text-xs text-[#887A6D] leading-relaxed">
+                ดูเดดไลน์เวลาประเทศไทย (พ.ศ.) จับเวลา Pomodoro พร้อมเสียงบรรยากาศและเพลง MP3 ส่วนตัว
               </p>
             </div>
             <div className="space-y-1.5">
-              <div className="flex items-center gap-2 text-sm font-semibold text-[#302820]">
-                <ShieldCheck className="w-4 h-4 text-[#8B6B52]" />
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#342A23]">
+                <ShieldCheck className="w-4 h-4 text-[#795B45]" />
                 <span>ส่วนตัวและฟรี 100%</span>
               </div>
-              <p className="text-xs text-[#87796C] leading-relaxed">
-                ข้อมูลการบ้านแยกเฉพาะบัญชีคุณ เลือกแชร์เฉพาะงานที่ต้องการเข้ากลุ่มเพื่อนผ่านลิงก์หรือ QR ได้
+              <p className="text-xs text-[#887A6D] leading-relaxed">
+                ข้อมูลแยกเฉพาะบัญชีคุณ เลือกแชร์เฉพาะงานที่ต้องการเข้ากลุ่มเพื่อนผ่านลิงก์หรือ QR ได้
               </p>
             </div>
           </div>
         </section>
 
-        {/* Right: Single clean authentication card */}
+        {/* Right: Single clean café authentication card */}
         <section className="order-1 lg:order-2 lg:col-span-5">
-          <div className="bg-white border border-[#E0D7CB] rounded-2xl p-6 sm:p-7 space-y-5">
+          <div className="cafe-card p-6 sm:p-7 space-y-5 shadow-[0_14px_38px_-14px_rgba(69,51,38,0.12)]">
             {pendingJoin && (
-              <div className="p-3.5 rounded-xl bg-[#FBF3E7] border border-[#E6D4B8] text-xs text-[#735229] leading-relaxed">
+              <div className="p-3.5 rounded-xl bg-[#FBF4E8] border border-[#E6D4B6] text-xs text-[#765629] leading-relaxed">
                 คุณกำลังจะเข้าร่วมกลุ่มแชร์งานผ่านคำเชิญ กรุณาเข้าสู่ระบบหรือสมัครสมาชิก ระบบจะนำคุณกลับไปยืนยันอัตโนมัติ
               </div>
             )}
 
             <div className="space-y-1">
-              <h2 className="text-xl font-semibold text-[#302820]">
+              <h2 className="text-xl font-semibold text-[#342A23]">
                 {mode === 'login' && 'เข้าสู่ระบบ StudySpace'}
                 {mode === 'register' && 'สมัครสมาชิกใหม่'}
                 {mode === 'forgot' && 'กู้คืนรหัสผ่าน'}
               </h2>
-              <p className="text-sm text-[#87796C]">
+              <p className="text-sm text-[#887A6D]">
                 {mode === 'login' && 'ลงชื่อเข้าใช้เพื่อดูการบ้าน ตารางเรียน และบันทึกส่วนตัวของคุณ'}
                 {mode === 'register' && 'ใช้เพียงชื่อที่แสดงและอีเมล ไม่ต้องใช้รหัสนักเรียนหรือเบอร์โทร'}
                 {mode === 'forgot' && 'ระบุอีเมลที่ใช้สมัครเพื่อรับลิงก์ตั้งรหัสผ่านใหม่'}
@@ -227,7 +228,7 @@ export const AuthScreen: React.FC = () => {
             {mode !== 'forgot' && (
               <div className="space-y-3">
                 {inAppBrowser && (
-                  <div className="p-3 rounded-xl bg-[#FBF3E7] border border-[#E6D4B8] text-xs text-[#735229] leading-relaxed">
+                  <div className="p-3 rounded-xl bg-[#FBF4E8] border border-[#E6D4B6] text-xs text-[#765629] leading-relaxed">
                     คุณกำลังเปิดผ่านเบราว์เซอร์ในแอป (เช่น LINE/Facebook) ซึ่งอาจบล็อกหน้าต่างเข้าสู่ระบบ Google แนะนำให้เปิดลิงก์ใน Safari หรือ Chrome โดยตรง หรือใช้อีเมลและรหัสผ่านด้านล่างแทน
                   </div>
                 )}
@@ -237,20 +238,20 @@ export const AuthScreen: React.FC = () => {
                   disabled={loading}
                   className="gsi-material-button"
                 >
-                  {loading ? <Loader2 className="w-5 h-5 animate-spin text-[#8B6B52]" /> : <GoogleMark />}
+                  {loading ? <Loader2 className="w-5 h-5 animate-spin text-[#795B45]" /> : <GoogleMark />}
                   <span>เข้าสู่ระบบด้วย Google</span>
                 </button>
-                <div className="flex items-center gap-3 text-xs text-[#87796C]">
-                  <span className="flex-1 h-px bg-[#EBE4DA]" />
+                <div className="flex items-center gap-3 text-xs text-[#887A6D]">
+                  <span className="flex-1 h-px bg-[#EEE7DD]" />
                   <span>หรือใช้อีเมล</span>
-                  <span className="flex-1 h-px bg-[#EBE4DA]" />
+                  <span className="flex-1 h-px bg-[#EEE7DD]" />
                 </div>
               </div>
             )}
 
             {/* Mode segmented control */}
             {mode !== 'forgot' && (
-              <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-[#F5F1EA]">
+              <div className="grid grid-cols-2 gap-1 p-1 rounded-[10px] bg-[#F5F1EA]">
                 <button
                   type="button"
                   onClick={() => {
@@ -258,10 +259,10 @@ export const AuthScreen: React.FC = () => {
                     setError(null);
                     setNotice(null);
                   }}
-                  className={`py-2 text-xs font-medium rounded-md transition-colors ${
+                  className={`cafe-press py-2 text-xs font-medium rounded-[8px] ${
                     mode === 'login'
-                      ? 'bg-white text-[#302820] shadow-xs'
-                      : 'text-[#87796C] hover:text-[#302820]'
+                      ? 'bg-[#FFFEFB] text-[#342A23] shadow-xs'
+                      : 'text-[#887A6D] hover:text-[#342A23]'
                   }`}
                 >
                   เข้าสู่ระบบ
@@ -273,10 +274,10 @@ export const AuthScreen: React.FC = () => {
                     setError(null);
                     setNotice(null);
                   }}
-                  className={`py-2 text-xs font-medium rounded-md transition-colors ${
+                  className={`cafe-press py-2 text-xs font-medium rounded-[8px] ${
                     mode === 'register'
-                      ? 'bg-white text-[#302820] shadow-xs'
-                      : 'text-[#87796C] hover:text-[#302820]'
+                      ? 'bg-[#FFFEFB] text-[#342A23] shadow-xs'
+                      : 'text-[#887A6D] hover:text-[#342A23]'
                   }`}
                 >
                   สมัครสมาชิก
@@ -287,7 +288,7 @@ export const AuthScreen: React.FC = () => {
             <form onSubmit={handleEmailSubmit} className="space-y-4">
               {mode === 'register' && (
                 <div className="space-y-1.5">
-                  <label htmlFor="auth-name" className="block text-sm font-medium text-[#302820]">
+                  <label htmlFor="auth-name" className="block text-sm font-medium text-[#342A23]">
                     ชื่อที่ต้องการแสดง
                   </label>
                   <input
@@ -297,13 +298,13 @@ export const AuthScreen: React.FC = () => {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="เช่น ต้นข้าว หรือ กิตติพงศ์"
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] bg-white text-sm text-[#302820] focus:border-[#8B6B52] outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-[10px] border border-[#E6DED3] bg-[#FFFEFB] text-sm text-[#342A23] placeholder:text-[#887A6D]/60 focus:border-[#795B45] transition-colors outline-none"
                   />
                 </div>
               )}
 
               <div className="space-y-1.5">
-                <label htmlFor="auth-email" className="block text-sm font-medium text-[#302820]">
+                <label htmlFor="auth-email" className="block text-sm font-medium text-[#342A23]">
                   อีเมล
                 </label>
                 <input
@@ -313,13 +314,13 @@ export const AuthScreen: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@school.ac.th"
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] bg-white text-sm text-[#302820] focus:border-[#8B6B52] outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-[10px] border border-[#E6DED3] bg-[#FFFEFB] text-sm text-[#342A23] placeholder:text-[#887A6D]/60 focus:border-[#795B45] transition-colors outline-none"
                 />
               </div>
 
               {mode !== 'forgot' && (
                 <div className="space-y-1.5">
-                  <label htmlFor="auth-password" className="block text-sm font-medium text-[#302820]">
+                  <label htmlFor="auth-password" className="block text-sm font-medium text-[#342A23]">
                     รหัสผ่าน
                   </label>
                   <input
@@ -329,14 +330,14 @@ export const AuthScreen: React.FC = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="อย่างน้อย 6 ตัวอักษร"
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] bg-white text-sm text-[#302820] focus:border-[#8B6B52] outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-[10px] border border-[#E6DED3] bg-[#FFFEFB] text-sm text-[#342A23] placeholder:text-[#887A6D]/60 focus:border-[#795B45] transition-colors outline-none"
                   />
                 </div>
               )}
 
               {mode === 'register' && (
                 <div className="space-y-1.5">
-                  <label htmlFor="auth-confirm" className="block text-sm font-medium text-[#302820]">
+                  <label htmlFor="auth-confirm" className="block text-sm font-medium text-[#342A23]">
                     ยืนยันรหัสผ่าน
                   </label>
                   <input
@@ -346,19 +347,19 @@ export const AuthScreen: React.FC = () => {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="กรอกรหัสผ่านอีกครั้ง"
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] bg-white text-sm text-[#302820] focus:border-[#8B6B52] outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-[10px] border border-[#E6DED3] bg-[#FFFEFB] text-sm text-[#342A23] placeholder:text-[#887A6D]/60 focus:border-[#795B45] transition-colors outline-none"
                   />
                 </div>
               )}
 
               {error && (
-                <div className="p-3 rounded-lg bg-[#F9ECEA] border border-[#E6C5C1] text-xs text-[#9B4B44] leading-relaxed">
+                <div className="p-3 rounded-[10px] bg-[#F9ECE9] border border-[#E6C5BE] text-xs text-[#95544B] leading-relaxed">
                   {error}
                 </div>
               )}
 
               {notice && (
-                <div className="p-3 rounded-lg bg-[#EDF3EE] border border-[#C7DBC9] text-xs text-[#4F7259] flex items-start gap-2 leading-relaxed">
+                <div className="p-3 rounded-[10px] bg-[#EEF3EC] border border-[#C8D7C4] text-xs text-[#4E6449] flex items-start gap-2 leading-relaxed">
                   <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{notice}</span>
                 </div>
@@ -367,7 +368,7 @@ export const AuthScreen: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F] transition-colors disabled:opacity-60"
+                className="cafe-press w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[10px] bg-[#795B45] hover:bg-[#453326] text-[#FFFEFB] text-sm font-medium shadow-xs disabled:opacity-60"
               >
                 {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                 {mode === 'login' && 'เข้าสู่ระบบ'}
@@ -376,7 +377,7 @@ export const AuthScreen: React.FC = () => {
               </button>
             </form>
 
-            <div className="flex items-center justify-between text-xs text-[#87796C] pt-1">
+            <div className="flex items-center justify-between gap-2 text-xs text-[#887A6D] pt-1">
               {mode === 'login' ? (
                 <button
                   type="button"
@@ -385,7 +386,7 @@ export const AuthScreen: React.FC = () => {
                     setError(null);
                     setNotice(null);
                   }}
-                  className="hover:text-[#302820] underline underline-offset-2"
+                  className="hover:text-[#342A23] underline underline-offset-2"
                 >
                   ลืมรหัสผ่าน?
                 </button>
@@ -397,18 +398,18 @@ export const AuthScreen: React.FC = () => {
                     setError(null);
                     setNotice(null);
                   }}
-                  className="hover:text-[#302820] underline underline-offset-2"
+                  className="hover:text-[#342A23] underline underline-offset-2"
                 >
                   กลับไปเข้าสู่ระบบ
                 </button>
               )}
-              <span>ใช้งานฟรีบนโครงสร้าง Starter Tier</span>
+              <span>ใช้งานฟรีบน Starter Tier</span>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="w-full max-w-[1200px] mx-auto px-6 py-4 text-xs text-[#87796C] flex flex-wrap items-center justify-between gap-2">
+      <footer className="w-full max-w-[1200px] mx-auto px-5 sm:px-6 py-4 text-xs text-[#887A6D] flex flex-wrap items-center justify-between gap-2">
         <span>StudySpace — สมุดวางแผนการบ้านและการเรียนส่วนตัว</span>
         <span>เชื่อมต่อ Firebase Authentication, Cloud Firestore และ Google Drive แบบไม่มีค่าใช้จ่าย</span>
       </footer>

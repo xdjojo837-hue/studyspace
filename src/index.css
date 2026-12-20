@@ -5,43 +5,68 @@
   --font-display: "Plus Jakarta Sans", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
+  /* Cozy Specialty Café Design Palette */
   --color-cream: #F5F1EA;
-  --color-cream-deep: #EBE4DA;
-  --color-surface: #FFFFFF;
-  --color-ink: #302820;
-  --color-ink-muted: #87796C;
-  --color-coffee: #8B6B52;
-  --color-coffee-hover: #74563F;
-  --color-coffee-accent: #B18B6A;
-  --color-line: #E0D7CB;
-  --color-success: #4F7259;
-  --color-success-bg: #EDF3EE;
-  --color-warning: #A27136;
-  --color-warning-bg: #FBF3E7;
-  --color-danger: #9B4B44;
-  --color-danger-bg: #F9ECEA;
+  --color-cream-deep: #EEE7DD;
+  --color-surface: #FFFEFB;
+  --color-surface-warm: #FAF6F0;
+  --color-ink: #342A23;
+  --color-ink-muted: #887A6D;
+  --color-coffee: #795B45;
+  --color-coffee-hover: #453326;
+  --color-coffee-accent: #B58B68;
+  --color-line: #E6DED3;
+  --color-line-strong: #D7CCC0;
+  --color-success: #71866C;
+  --color-success-bg: #EEF3EC;
+  --color-warning: #B68B50;
+  --color-warning-bg: #FBF4E8;
+  --color-danger: #B66D62;
+  --color-danger-bg: #F9ECE9;
+
+  /* Tactile Spacing & Radii */
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --shadow-cafe-sm: 0 1px 2px rgba(69, 51, 38, 0.04), 0 1px 1px rgba(69, 51, 38, 0.02);
+  --shadow-cafe-md: 0 6px 18px -6px rgba(69, 51, 38, 0.09), 0 2px 6px -2px rgba(69, 51, 38, 0.04);
+  --shadow-cafe-lg: 0 14px 36px -10px rgba(69, 51, 38, 0.14), 0 4px 12px -4px rgba(69, 51, 38, 0.06);
+}
+
+:root {
+  color-scheme: light;
+  --cafe-bg: #F5F1EA;
+  --cafe-surface: #FFFEFB;
+  --cafe-surface-secondary: #EEE7DD;
+  --cafe-primary: #795B45;
+  --cafe-deep: #453326;
+  --cafe-caramel: #B58B68;
+  --cafe-ink: #342A23;
+  --cafe-muted: #887A6D;
+  --cafe-border: #E6DED3;
+  --cafe-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     background-color: #F5F1EA;
-    color: #302820;
-    line-height: 1.6;
+    color: #342A23;
+    line-height: 1.62;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   body {
     background-color: #F5F1EA;
-    color: #302820;
+    color: #342A23;
     min-height: 100dvh;
     overflow-x: hidden;
   }
 
   /* Focus ring accessibility */
   :focus-visible {
-    outline: 2px solid #8B6B52;
+    outline: 2px solid #795B45;
     outline-offset: 2px;
   }
 
@@ -61,8 +86,122 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
   }
+}
+
+/* Subtle paper texture for notes & editorial cards (pure CSS, zero external images) */
+.paper-surface {
+  background-color: #FFFEFB;
+  background-image:
+    radial-gradient(rgba(121, 91, 69, 0.03) 1px, transparent 0),
+    linear-gradient(180deg, rgba(245, 241, 234, 0.4) 0%, rgba(255, 254, 251, 0) 80px);
+  background-size: 20px 20px, 100% 100%;
+}
+
+/* Tactile Café Motion Utilities (GPU transform/opacity only, 120–260ms) */
+@keyframes cafeFadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cafeModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cafeBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cafeToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cafeCheckPop {
+  0% {
+    transform: scale(0.82);
+  }
+  55% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.cafe-page-enter {
+  animation: cafeFadeSlideUp 220ms var(--cafe-ease) both;
+}
+
+.cafe-modal-enter {
+  animation: cafeModalIn 210ms var(--cafe-ease) both;
+}
+
+.cafe-backdrop-enter {
+  animation: cafeBackdropIn 180ms ease-out both;
+}
+
+.cafe-toast-enter {
+  animation: cafeToastIn 200ms var(--cafe-ease) both;
+}
+
+.cafe-check-pop {
+  animation: cafeCheckPop 220ms var(--cafe-ease) both;
+}
+
+.cafe-card {
+  background-color: #FFFEFB;
+  border: 1px solid #E6DED3;
+  border-radius: 16px;
+  box-shadow: var(--shadow-cafe-sm);
+  transition: transform 180ms var(--cafe-ease), box-shadow 180ms var(--cafe-ease), border-color 180ms var(--cafe-ease);
+}
+
+.cafe-card-interactive:hover {
+  border-color: #D2C3B2;
+  box-shadow: var(--shadow-cafe-md);
+  transform: translateY(-1px);
+}
+
+.cafe-press {
+  transition: transform 130ms var(--cafe-ease), background-color 150ms var(--cafe-ease), border-color 150ms var(--cafe-ease), box-shadow 150ms var(--cafe-ease), color 150ms var(--cafe-ease);
+}
+
+.cafe-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Range slider styled in warm café tones */
+input[type="range"].cafe-slider {
+  accent-color: #795B45;
+  height: 5px;
+  border-radius: 9999px;
 }
 
 /* Official-inspired Google Sign-In button styled harmoniously */
@@ -75,20 +214,23 @@
   min-height: 44px;
   padding: 0.625rem 1.25rem;
   border-radius: 0.625rem;
-  border: 1px solid #D9CFC2;
-  background-color: #FFFFFF;
-  color: #302820;
+  border: 1px solid #D7CCC0;
+  background-color: #FFFEFB;
+  color: #342A23;
   font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.25;
   cursor: pointer;
-  transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1), border-color 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 1px 2px rgba(48, 40, 32, 0.04);
+  transition: transform 130ms var(--cafe-ease), background-color 150ms var(--cafe-ease), border-color 150ms var(--cafe-ease), box-shadow 150ms var(--cafe-ease);
+  box-shadow: var(--shadow-cafe-sm);
 }
 .gsi-material-button:hover:not(:disabled) {
-  background-color: #FAF8F4;
-  border-color: #B18B6A;
-  box-shadow: 0 2px 6px rgba(48, 40, 32, 0.07);
+  background-color: #FAF6F0;
+  border-color: #B58B68;
+  box-shadow: var(--shadow-cafe-md);
+}
+.gsi-material-button:active:not(:disabled) {
+  transform: scale(0.985);
 }
 .gsi-material-button:disabled {
   opacity: 0.6;
@@ -109,9 +251,9 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(135, 121, 108, 0.28);
+  background: rgba(136, 122, 109, 0.28);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(135, 121, 108, 0.45);
+  background: rgba(121, 91, 69, 0.45);
 }

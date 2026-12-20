@@ -23,9 +23,9 @@ import { DEFAULT_CLASSROOM_CAPACITY, generateSafeId } from '../../utils/invitati
 import { createClassroomInvitation } from '../invitations/invitationService';
 
 export const DEFAULT_COVER_IMAGES = [
-  '/src/assets/images/classroom_study_cover_1797682269467.jpg',
-  '/src/assets/images/classroom_science_cover_1797682266795.jpg',
-  '/src/assets/images/studyspace_auth_hero_1797682267544.jpg',
+  '/assets/cafe/cafe_study_corner.jpg',
+  '/assets/cafe/cafe_journal_paper.jpg',
+  '/assets/cafe/cafe_table_hero.jpg',
 ];
 
 export interface CreateClassroomInput {

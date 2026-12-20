@@ -193,11 +193,11 @@ export const ClassroomInvitesAndSettingsTab: React.FC<{
     <div className="space-y-6">
       {/* Invitation Sharing Panel (Staff) */}
       {isStaff && (
-        <section className="bg-white border border-[#E0D7CB] rounded-2xl p-6 space-y-5">
+        <section className="bg-white border border-[#E6DED3] rounded-2xl p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h3 className="text-lg font-semibold text-[#302820]">เชิญเพื่อนเข้ากลุ่ม</h3>
-              <p className="text-xs text-[#87796C] mt-0.5 tabular-nums">
+              <h3 className="text-lg font-semibold text-[#342A23]">เชิญเพื่อนเข้ากลุ่ม</h3>
+              <p className="text-xs text-[#887A6D] mt-0.5 tabular-nums">
                 สมาชิกปัจจุบัน {classroom.memberCount} / {classroom.capacity} คน (เหลือที่ว่าง {Math.max(0, classroom.capacity - classroom.memberCount)} ที่)
               </p>
             </div>
@@ -206,7 +206,7 @@ export const ClassroomInvitesAndSettingsTab: React.FC<{
                 value={inviteDays}
                 onChange={(e) => setInviteDays(Number(e.target.value) as 1 | 7 | 30)}
                 aria-label="อายุลิงก์คำเชิญ"
-                className="px-3 py-2 rounded-lg border border-[#E0D7CB] bg-white text-xs font-medium text-[#302820]"
+                className="px-3 py-2 rounded-lg border border-[#E6DED3] bg-white text-xs font-medium text-[#342A23]"
               >
                 <option value={1}>หมดอายุใน 1 วัน</option>
                 <option value={7}>หมดอายุใน 7 วัน</option>
@@ -216,7 +216,7 @@ export const ClassroomInvitesAndSettingsTab: React.FC<{
                 type="button"
                 disabled={creatingInvite}
                 onClick={() => void handleGenerateInvite()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#8B6B52] text-white text-xs font-medium hover:bg-[#74563F] disabled:opacity-60 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#795B45] text-white text-xs font-medium hover:bg-[#453326] disabled:opacity-60 whitespace-nowrap"
               >
                 {creatingInvite ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
                 สร้างคำเชิญใหม่
@@ -224,9 +224,9 @@ export const ClassroomInvitesAndSettingsTab: React.FC<{
             </div>
           </div>
 
-          <div className="divide-y divide-[#EBE4DA] border border-[#E0D7CB] rounded-xl overflow-hidden">
+          <div className="divide-y divide-[#EEE7DD] border border-[#E6DED3] rounded-xl overflow-hidden">
             {invitations.length === 0 ? (
-              <p className="p-6 text-center text-sm text-[#87796C]">
+              <p className="p-6 text-center text-sm text-[#887A6D]">
                 ยังไม่มีลิงก์คำเชิญ กด "สร้างคำเชิญใหม่" เพื่อสร้างลิงก์ รหัส และ QR Code
               </p>
             ) : (
@@ -240,35 +240,35 @@ export const ClassroomInvitesAndSettingsTab: React.FC<{
                   >
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="font-mono font-semibold text-sm text-[#302820]">{inv.code}</span>
+                        <span className="font-mono font-semibold text-sm text-[#342A23]">{inv.code}</span>
                         <span>·</span>
                         <span
                           className={
                             state === 'active'
-                              ? 'text-[#4F7259] font-medium'
-                              : 'text-[#9B4B44] font-medium'
+                              ? 'text-[#71866C] font-medium'
+                              : 'text-[#B66D62] font-medium'
                           }
                         >
                           {state === 'active' ? 'ใช้งานได้' : state === 'revoked' ? 'ถูกยกเลิก' : 'หมดอายุ'}
                         </span>
-                        <span className="text-[#87796C] tabular-nums">
+                        <span className="text-[#887A6D] tabular-nums">
                           · หมดอายุ {formatThaiDateTime(inv.expiresAt)}
                         </span>
                       </div>
-                      <p className="text-xs text-[#87796C] truncate">{link}</p>
+                      <p className="text-xs text-[#887A6D] truncate">{link}</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
                       <button
                         type="button"
                         onClick={() => void copy(inv.code, 'รหัสเชิญ')}
-                        className="px-2.5 py-1.5 rounded-lg border border-[#D9CFC2] text-xs font-medium text-[#302820] hover:bg-[#FAF7F2]"
+                        className="px-2.5 py-1.5 rounded-lg border border-[#D9CFC2] text-xs font-medium text-[#342A23] hover:bg-[#FAF6F0]"
                       >
                         คัดลอกรหัส
                       </button>
                       <button
                         type="button"
                         onClick={() => void copy(link, 'ลิงก์คำเชิญ')}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D9CFC2] text-xs font-medium text-[#302820] hover:bg-[#FAF7F2]"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D9CFC2] text-xs font-medium text-[#342A23] hover:bg-[#FAF6F0]"
                       >
                         <Copy className="w-3 h-3" />
                         ลิงก์
@@ -276,15 +276,15 @@ export const ClassroomInvitesAndSettingsTab: React.FC<{
                       <button
                         type="button"
                         onClick={() => setQrInvite(inv)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D9CFC2] text-xs font-medium text-[#302820] hover:bg-[#FAF7F2]"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D9CFC2] text-xs font-medium text-[#342A23] hover:bg-[#FAF6F0]"
                       >
-                        <QrCode className="w-3.5 h-3.5 text-[#8B6B52]" />
+                        <QrCode className="w-3.5 h-3.5 text-[#795B45]" />
                         QR
                       </button>
                       <button
                         type="button"
                         onClick={() => void nativeShare(inv)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D9CFC2] text-xs font-medium text-[#302820] hover:bg-[#FAF7F2]"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D9CFC2] text-xs font-medium text-[#342A23] hover:bg-[#FAF6F0]"
                         aria-label="แชร์ลิงก์คำเชิญ"
                       >
                         <Share2 className="w-3.5 h-3.5" />
@@ -293,7 +293,7 @@ export const ClassroomInvitesAndSettingsTab: React.FC<{
                         <button
                           type="button"
                           onClick={() => void handleRevoke(inv)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E6C5C1] text-xs font-medium text-[#9B4B44] hover:bg-[#F9ECEA]"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E6C5C1] text-xs font-medium text-[#B66D62] hover:bg-[#F9ECEA]"
                         >
                           <Ban className="w-3.5 h-3.5" />
                           ยกเลิก
@@ -312,62 +312,62 @@ export const ClassroomInvitesAndSettingsTab: React.FC<{
       {isOwner && (
         <form
           onSubmit={handleSaveSettings}
-          className="bg-white border border-[#E0D7CB] rounded-2xl p-6 space-y-4"
+          className="bg-white border border-[#E6DED3] rounded-2xl p-6 space-y-4"
         >
-          <h3 className="text-lg font-semibold text-[#302820]">ตั้งค่ากลุ่ม</h3>
+          <h3 className="text-lg font-semibold text-[#342A23]">ตั้งค่ากลุ่ม</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-[#302820]">ชื่อกลุ่ม</label>
+              <label className="text-sm font-medium text-[#342A23]">ชื่อกลุ่ม</label>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-[#302820]">รายวิชา / หัวข้อ</label>
+              <label className="text-sm font-medium text-[#342A23]">รายวิชา / หัวข้อ</label>
               <input
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 required
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-[#302820]">ระดับชั้น</label>
+              <label className="text-sm font-medium text-[#342A23]">ระดับชั้น</label>
               <input
                 value={gradeLevel}
                 onChange={(e) => setGradeLevel(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-[#302820]">แท็ก / สถานที่นัดพบ</label>
+              <label className="text-sm font-medium text-[#342A23]">แท็ก / สถานที่นัดพบ</label>
               <input
                 value={roomNumber}
                 onChange={(e) => setRoomNumber(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm"
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-sm font-medium text-[#302820]">คำอธิบาย</label>
+              <label className="text-sm font-medium text-[#342A23]">คำอธิบาย</label>
               <textarea
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm resize-none"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm resize-none"
               />
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4 pt-1">
-            <label className="inline-flex items-center gap-2 text-sm text-[#302820]">
+            <label className="inline-flex items-center gap-2 text-sm text-[#342A23]">
               <input
                 type="checkbox"
                 checked={allowComments}
                 onChange={(e) => setAllowComments(e.target.checked)}
-                className="accent-[#8B6B52]"
+                className="accent-[#795B45]"
               />
               อนุญาตให้สมาชิกแสดงความคิดเห็นในกระดานคุย
             </label>
@@ -377,7 +377,7 @@ export const ClassroomInvitesAndSettingsTab: React.FC<{
             <button
               type="submit"
               disabled={savingSettings}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F] disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#795B45] text-white text-sm font-medium hover:bg-[#453326] disabled:opacity-60"
             >
               {savingSettings && <Loader2 className="w-4 h-4 animate-spin" />}
               บันทึกการตั้งค่า
@@ -387,15 +387,15 @@ export const ClassroomInvitesAndSettingsTab: React.FC<{
       )}
 
       {/* Ownership Transfer & Danger Zone */}
-      <section className="bg-white border border-[#E0D7CB] rounded-2xl p-6 space-y-5">
-        <h3 className="text-base font-semibold text-[#302820]">การจัดการสิทธิ์และการออกจากกลุ่ม</h3>
+      <section className="bg-white border border-[#E6DED3] rounded-2xl p-6 space-y-5">
+        <h3 className="text-base font-semibold text-[#342A23]">การจัดการสิทธิ์และการออกจากกลุ่ม</h3>
         {isOwner && otherMembers.length > 0 && (
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
             <select
               value={transferTarget}
               onChange={(e) => setTransferTarget(e.target.value)}
               aria-label="เลือกสมาชิกที่ต้องการโอนสิทธิ์"
-              className="flex-1 px-3 py-2 rounded-lg border border-[#E0D7CB] bg-white text-sm"
+              className="flex-1 px-3 py-2 rounded-lg border border-[#E6DED3] bg-white text-sm"
             >
               <option value="">เลือกสมาชิกเพื่อโอนสิทธิ์เจ้าของกลุ่ม...</option>
               {otherMembers.map((m) => (
@@ -408,7 +408,7 @@ export const ClassroomInvitesAndSettingsTab: React.FC<{
               type="button"
               disabled={!transferTarget}
               onClick={() => void handleTransferOwnership()}
-              className="px-4 py-2 rounded-lg border border-[#D9CFC2] text-sm font-medium text-[#302820] hover:bg-[#FAF7F2] disabled:opacity-50"
+              className="px-4 py-2 rounded-lg border border-[#D9CFC2] text-sm font-medium text-[#342A23] hover:bg-[#FAF6F0] disabled:opacity-50"
             >
               โอนสิทธิ์เจ้าของ
             </button>
@@ -420,7 +420,7 @@ export const ClassroomInvitesAndSettingsTab: React.FC<{
             <button
               type="button"
               onClick={() => setLeaveConfirm(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#E6C5C1] text-sm font-medium text-[#9B4B44] hover:bg-[#F9ECEA]"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#E6C5C1] text-sm font-medium text-[#B66D62] hover:bg-[#F9ECEA]"
             >
               <LogOut className="w-4 h-4" />
               ออกจากกลุ่ม
@@ -429,7 +429,7 @@ export const ClassroomInvitesAndSettingsTab: React.FC<{
             <button
               type="button"
               onClick={() => setDeleteConfirm(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#9B4B44] text-white text-sm font-medium hover:bg-[#823D37]"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#B66D62] text-white text-sm font-medium hover:bg-[#823D37]"
             >
               <Trash2 className="w-4 h-4" />
               ลบกลุ่มถาวร

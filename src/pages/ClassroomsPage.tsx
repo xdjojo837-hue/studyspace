@@ -8,7 +8,7 @@ import {
 } from '../services/firestore/classroomService';
 import { buildInvitationLink } from '../utils/invitations';
 import { getThaiErrorMessage } from '../services/firebase/config';
-import { EmptyState, LoadingRows, Modal, QrCodePanel } from '../components/ui/Common';
+import { EmptyState, LoadingRows, Modal, QrCodePanel, SafeImage } from '../components/ui/Common';
 
 export const ClassroomsPage: React.FC = () => {
   const { user, profile, memberships, membershipsLoading, navigate, openClassroom, refreshMemberships, pushToast } = useApp();
@@ -83,8 +83,8 @@ export const ClassroomsPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-semibold text-[#302820]">กลุ่มของฉัน</h2>
-          <p className="text-sm text-[#87796C] mt-0.5">
+          <h2 className="text-2xl font-semibold text-[#342A23]">กลุ่มของฉัน</h2>
+          <p className="text-sm text-[#887A6D] mt-0.5">
             พื้นที่เสริมสำหรับแชร์การบ้านและนัดหมายกับเพื่อนในกลุ่มส่วนตัว (ไม่บังคับใช้) รองรับสูงสุด 50 คนต่อกลุ่ม
           </p>
         </div>
@@ -92,15 +92,15 @@ export const ClassroomsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('join')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#D9CFC2] bg-white text-sm font-medium text-[#302820] hover:bg-[#FAF7F2] transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#D9CFC2] bg-white text-sm font-medium text-[#342A23] hover:bg-[#FAF6F0] transition-colors whitespace-nowrap"
           >
-            <UserPlus className="w-4 h-4 text-[#8B6B52]" />
+            <UserPlus className="w-4 h-4 text-[#795B45]" />
             เข้าร่วมกลุ่ม
           </button>
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F] transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#795B45] text-white text-sm font-medium hover:bg-[#453326] transition-colors whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             สร้างกลุ่ม
@@ -120,7 +120,7 @@ export const ClassroomsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setCreateOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F]"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#795B45] text-white text-sm font-medium hover:bg-[#453326]"
               >
                 <Plus className="w-4 h-4" />
                 สร้างกลุ่ม
@@ -128,7 +128,7 @@ export const ClassroomsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('join')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#D9CFC2] bg-white text-sm font-medium text-[#302820] hover:bg-[#FAF7F2]"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#D9CFC2] bg-white text-sm font-medium text-[#342A23] hover:bg-[#FAF6F0]"
               >
                 <UserPlus className="w-4 h-4" />
                 เข้าร่วมกลุ่ม
@@ -143,36 +143,34 @@ export const ClassroomsPage: React.FC = () => {
               key={m.classroomId}
               type="button"
               onClick={() => openClassroom(m.classroomId, 'sharedTasks')}
-              className="group text-left bg-white border border-[#E0D7CB] rounded-2xl overflow-hidden hover:border-[#B18B6A] transition-colors flex flex-col"
+              className="group cafe-card cafe-card-interactive text-left overflow-hidden flex flex-col"
             >
-              <div className="aspect-[16/9] bg-[#EBE4DA] overflow-hidden">
-                <img
-                  src={m.coverImage || DEFAULT_COVER_IMAGES[0]}
-                  alt={m.classroomName}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
-                />
-              </div>
+              <SafeImage
+                src={m.coverImage || DEFAULT_COVER_IMAGES[0]}
+                alt={m.classroomName}
+                containerClassName="aspect-[16/9] w-full"
+                className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+              />
               <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                 <div className="space-y-1">
-                  <p className="text-xs text-[#8B6B52] font-medium truncate">
+                  <p className="text-xs text-[#795B45] font-medium truncate">
                     {m.subject || 'ทั่วไป'}
                     {m.gradeLevel ? ` · ${m.gradeLevel}` : ''}
                   </p>
-                  <h3 className="text-lg font-semibold text-[#302820] truncate">
+                  <h3 className="text-lg font-semibold text-[#342A23] truncate">
                     {m.classroomName}
                   </h3>
-                  <p className="text-xs text-[#87796C] truncate">
+                  <p className="text-xs text-[#887A6D] truncate">
                     เจ้าของกลุ่ม: {m.teacherName || 'เจ้าของกลุ่ม'}
                     {m.roomNumber ? ` · ${m.roomNumber}` : ''}
                   </p>
                 </div>
-                <div className="pt-3 border-t border-[#F5F1EA] flex items-center justify-between text-xs text-[#87796C]">
+                <div className="pt-3 border-t border-[#F5F1EA] flex items-center justify-between text-xs text-[#887A6D]">
                   <span className="inline-flex items-center gap-1">
                     <Users className="w-3.5 h-3.5" />
                     {ROLE_LABELS_TH[m.role]}
                   </span>
-                  <span className="font-medium text-[#8B6B52]">เปิดกลุ่ม →</span>
+                  <span className="font-medium text-[#795B45]">เปิดกลุ่ม →</span>
                 </div>
               </div>
             </button>
@@ -191,7 +189,7 @@ export const ClassroomsPage: React.FC = () => {
         <form onSubmit={handleCreate} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5 sm:col-span-2">
-              <label htmlFor="cls-name" className="block text-sm font-medium text-[#302820]">
+              <label htmlFor="cls-name" className="block text-sm font-medium text-[#342A23]">
                 ชื่อกลุ่ม *
               </label>
               <input
@@ -201,12 +199,12 @@ export const ClassroomsPage: React.FC = () => {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="เช่น กลุ่มติวฟิสิกส์ก่อนสอบ หรือ แก๊งทำการบ้าน ม.4/4"
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm focus:border-[#8B6B52] outline-none"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm focus:border-[#795B45] outline-none"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="cls-subject" className="block text-sm font-medium text-[#302820]">
+              <label htmlFor="cls-subject" className="block text-sm font-medium text-[#342A23]">
                 รายวิชา *
               </label>
               <input
@@ -216,12 +214,12 @@ export const ClassroomsPage: React.FC = () => {
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder="เช่น ฟิสิกส์เพิ่มเติม"
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm focus:border-[#8B6B52] outline-none"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm focus:border-[#795B45] outline-none"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="cls-grade" className="block text-sm font-medium text-[#302820]">
+              <label htmlFor="cls-grade" className="block text-sm font-medium text-[#342A23]">
                 ระดับชั้น
               </label>
               <input
@@ -230,12 +228,12 @@ export const ClassroomsPage: React.FC = () => {
                 value={gradeLevel}
                 onChange={(e) => setGradeLevel(e.target.value)}
                 placeholder="เช่น ม.4"
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm focus:border-[#8B6B52] outline-none"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm focus:border-[#795B45] outline-none"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="cls-room" className="block text-sm font-medium text-[#302820]">
+              <label htmlFor="cls-room" className="block text-sm font-medium text-[#342A23]">
                 แท็ก / สถานที่นัดพบ
               </label>
               <input
@@ -244,19 +242,19 @@ export const ClassroomsPage: React.FC = () => {
                 value={roomNumber}
                 onChange={(e) => setRoomNumber(e.target.value)}
                 placeholder="เช่น ห้องสมุด หรือ ออนไลน์"
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm focus:border-[#8B6B52] outline-none"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm focus:border-[#795B45] outline-none"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-sm font-medium text-[#302820]">ความจุสูงสุด</label>
-              <div className="px-3.5 py-2.5 rounded-lg border border-[#EBE4DA] bg-[#FAF7F2] text-sm text-[#87796C] tabular-nums">
+              <label className="block text-sm font-medium text-[#342A23]">ความจุสูงสุด</label>
+              <div className="px-3.5 py-2.5 rounded-lg border border-[#EEE7DD] bg-[#FAF6F0] text-sm text-[#887A6D] tabular-nums">
                 50 คน (รวมเจ้าของกลุ่มและสมาชิก)
               </div>
             </div>
 
             <div className="space-y-1.5 sm:col-span-2">
-              <label htmlFor="cls-desc" className="block text-sm font-medium text-[#302820]">
+              <label htmlFor="cls-desc" className="block text-sm font-medium text-[#342A23]">
                 คำอธิบายกลุ่ม
               </label>
               <textarea
@@ -266,12 +264,12 @@ export const ClassroomsPage: React.FC = () => {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="รายละเอียดวิชา เป้าหมายการอ่านหนังสือ หรือข้อตกลงในกลุ่ม"
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm focus:border-[#8B6B52] outline-none resize-none"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm focus:border-[#795B45] outline-none resize-none"
               />
             </div>
 
             <div className="space-y-2 sm:col-span-2">
-              <span className="block text-sm font-medium text-[#302820]">ภาพหน้าปกกลุ่ม</span>
+              <span className="block text-sm font-medium text-[#342A23]">ภาพหน้าปกกลุ่ม</span>
               <div className="grid grid-cols-3 gap-2.5">
                 {DEFAULT_COVER_IMAGES.map((img, i) => (
                   <button
@@ -279,7 +277,7 @@ export const ClassroomsPage: React.FC = () => {
                     type="button"
                     onClick={() => setCoverImage(img)}
                     className={`rounded-lg overflow-hidden border-2 aspect-[16/9] transition-all ${
-                      coverImage === img ? 'border-[#8B6B52]' : 'border-transparent opacity-75 hover:opacity-100'
+                      coverImage === img ? 'border-[#795B45]' : 'border-transparent opacity-75 hover:opacity-100'
                     }`}
                   >
                     <img
@@ -294,18 +292,18 @@ export const ClassroomsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EBE4DA]">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EEE7DD]">
             <button
               type="button"
               onClick={() => setCreateOpen(false)}
-              className="px-4 py-2 rounded-lg border border-[#E0D7CB] text-sm font-medium text-[#302820] hover:bg-[#F5F1EA]"
+              className="px-4 py-2 rounded-lg border border-[#E6DED3] text-sm font-medium text-[#342A23] hover:bg-[#F5F1EA]"
             >
               ยกเลิก
             </button>
             <button
               type="submit"
               disabled={creating}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F] disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#795B45] text-white text-sm font-medium hover:bg-[#453326] disabled:opacity-60"
             >
               {creating && <Loader2 className="w-4 h-4 animate-spin" />}
               สร้างกลุ่ม
@@ -325,43 +323,43 @@ export const ClassroomsPage: React.FC = () => {
         {createdShare && (
           <div className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#EBE4DA]">
-                <p className="text-xs text-[#87796C] mb-1">รหัสเข้าร่วมกลุ่ม</p>
+              <div className="p-3.5 rounded-xl bg-[#FAF6F0] border border-[#EEE7DD]">
+                <p className="text-xs text-[#887A6D] mb-1">รหัสเข้าร่วมกลุ่ม</p>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-lg font-semibold tracking-wider text-[#302820]">
+                  <span className="font-mono text-lg font-semibold tracking-wider text-[#342A23]">
                     {createdShare.code}
                   </span>
                   <button
                     type="button"
                     onClick={() => void copyText(createdShare.code, 'รหัสเชิญ')}
-                    className="p-1.5 rounded-md hover:bg-[#EBE4DA] text-[#8B6B52]"
+                    className="p-1.5 rounded-md hover:bg-[#EEE7DD] text-[#795B45]"
                     aria-label="คัดลอกรหัสเชิญ"
                   >
                     <Copy className="w-4 h-4" />
                   </button>
                 </div>
               </div>
-              <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#EBE4DA] flex items-center justify-between">
+              <div className="p-3.5 rounded-xl bg-[#FAF6F0] border border-[#EEE7DD] flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-[#87796C] mb-1">สมาชิกปัจจุบัน</p>
-                  <p className="text-lg font-semibold text-[#302820] tabular-nums">1 / 50 คน</p>
+                  <p className="text-xs text-[#887A6D] mb-1">สมาชิกปัจจุบัน</p>
+                  <p className="text-lg font-semibold text-[#342A23] tabular-nums">1 / 50 คน</p>
                 </div>
-                <QrCode className="w-6 h-6 text-[#8B6B52]" />
+                <QrCode className="w-6 h-6 text-[#795B45]" />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#87796C]">ลิงก์คำเชิญ (หมดอายุใน 7 วัน)</label>
+              <label className="text-xs font-medium text-[#887A6D]">ลิงก์คำเชิญ (หมดอายุใน 7 วัน)</label>
               <div className="flex gap-2">
                 <input
                   readOnly
                   value={createdShare.link}
-                  className="flex-1 px-3 py-2 rounded-lg border border-[#E0D7CB] bg-[#FAF7F2] text-xs text-[#302820]"
+                  className="flex-1 px-3 py-2 rounded-lg border border-[#E6DED3] bg-[#FAF6F0] text-xs text-[#342A23]"
                 />
                 <button
                   type="button"
                   onClick={() => void copyText(createdShare.link, 'ลิงก์คำเชิญ')}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#8B6B52] text-white text-xs font-medium hover:bg-[#74563F] shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#795B45] text-white text-xs font-medium hover:bg-[#453326] shrink-0"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   คัดลอก
@@ -378,7 +376,7 @@ export const ClassroomsPage: React.FC = () => {
                 setCreatedShare(null);
                 openClassroom(cid, 'sharedTasks');
               }}
-              className="w-full py-2.5 rounded-lg bg-[#302820] text-white text-sm font-medium hover:bg-[#44392F] transition-colors"
+              className="w-full py-2.5 rounded-lg bg-[#342A23] text-white text-sm font-medium hover:bg-[#44392F] transition-colors"
             >
               เข้าสู่กลุ่มทันที
             </button>

@@ -79,14 +79,14 @@ export const AssignmentsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h2 className="text-2xl font-semibold text-[#302820]">การบ้านทั้งหมด</h2>
-        <p className="text-sm text-[#87796C]">
+        <h2 className="text-2xl font-semibold text-[#342A23]">การบ้านทั้งหมด</h2>
+        <p className="text-sm text-[#887A6D]">
           รวบรวมงานที่ได้รับมอบหมายจากทุกห้องเรียนที่คุณเข้าร่วม พร้อมสถานะแยกรายบุคคล
         </p>
       </div>
 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#EBE4DA]/70 overflow-x-auto">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#EEE7DD]/70 overflow-x-auto">
           {filters.map((f) => (
             <button
               key={f.id}
@@ -94,8 +94,8 @@ export const AssignmentsPage: React.FC = () => {
               onClick={() => setFilter(f.id)}
               className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                 filter === f.id
-                  ? 'bg-white text-[#302820] shadow-xs'
-                  : 'text-[#6A5D52] hover:text-[#302820]'
+                  ? 'bg-white text-[#342A23] shadow-xs'
+                  : 'text-[#6A5D52] hover:text-[#342A23]'
               }`}
             >
               {f.label}
@@ -104,13 +104,13 @@ export const AssignmentsPage: React.FC = () => {
         </div>
 
         <div className="relative w-full md:w-64">
-          <Search className="w-4 h-4 text-[#87796C] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#887A6D] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={queryText}
             onChange={(e) => setQueryText(e.target.value)}
             placeholder="ค้นหาชื่องาน วิชา ห้องเรียน..."
-            className="w-full pl-9 pr-3 py-2 rounded-lg border border-[#E0D7CB] bg-white text-sm focus:border-[#8B6B52] outline-none"
+            className="w-full pl-9 pr-3 py-2 rounded-lg border border-[#E6DED3] bg-white text-sm focus:border-[#795B45] outline-none"
           />
         </div>
       </div>
@@ -124,7 +124,7 @@ export const AssignmentsPage: React.FC = () => {
           description="เมื่อมีการมอบหมายงานจากห้องเรียนของคุณ รายการและกำหนดส่งจะปรากฏที่นี่"
         />
       ) : (
-        <div className="bg-white border border-[#E0D7CB] rounded-2xl divide-y divide-[#EBE4DA]">
+        <div className="bg-white border border-[#E6DED3] rounded-2xl divide-y divide-[#EEE7DD]">
           {filtered.map((a) => {
             const st = computeEffectiveStatus(a.dueAt, subs[a.id]);
             return (
@@ -132,20 +132,20 @@ export const AssignmentsPage: React.FC = () => {
                 key={a.id}
                 type="button"
                 onClick={() => openClassroom(a.classroomId, 'assignments')}
-                className="w-full text-left px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#FAF7F2] transition-colors"
+                className="w-full text-left px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#FAF6F0] transition-colors"
               >
                 <div className="min-w-0 space-y-0.5">
-                  <p className="text-xs text-[#87796C] truncate tabular-nums">
+                  <p className="text-xs text-[#887A6D] truncate tabular-nums">
                     {a.classroomName} · {a.subject} · {PRIORITY_LABELS_TH[a.priority]}
                   </p>
-                  <p className="text-sm font-semibold text-[#302820] truncate">{a.title}</p>
-                  <p className="text-xs text-[#87796C] tabular-nums">
+                  <p className="text-sm font-semibold text-[#342A23] truncate">{a.title}</p>
+                  <p className="text-xs text-[#887A6D] tabular-nums">
                     ครบกำหนด {formatThaiDateTime(a.dueAt)} ({getRelativeThaiDueLabel(a.dueAt)})
                   </p>
                 </div>
                 <div className="shrink-0 flex items-center gap-4">
                   <StatusText status={st} />
-                  <span className="text-xs font-medium text-[#8B6B52]">เปิดงาน →</span>
+                  <span className="text-xs font-medium text-[#795B45]">เปิดงาน →</span>
                 </div>
               </button>
             );

@@ -155,14 +155,14 @@ export const ClassroomAnnouncementsTab: React.FC<{
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h3 className="text-lg font-semibold text-[#302820]">กระดานคุยและประกาศกลุ่ม</h3>
-          <p className="text-xs text-[#87796C]">พื้นที่แจ้งข่าวสารและพูดคุยแลกเปลี่ยนกับเพื่อนในกลุ่ม</p>
+          <h3 className="text-lg font-semibold text-[#342A23]">กระดานคุยและประกาศกลุ่ม</h3>
+          <p className="text-xs text-[#887A6D]">พื้นที่แจ้งข่าวสารและพูดคุยแลกเปลี่ยนกับเพื่อนในกลุ่ม</p>
         </div>
         {isStaff && (
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F] whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#795B45] text-white text-sm font-medium hover:bg-[#453326] whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             สร้างประกาศ
@@ -180,7 +180,7 @@ export const ClassroomAnnouncementsTab: React.FC<{
               <button
                 type="button"
                 onClick={() => setCreateOpen(true)}
-                className="px-4 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F]"
+                className="px-4 py-2 rounded-lg bg-[#795B45] text-white text-sm font-medium hover:bg-[#453326]"
               >
                 โพสต์ข้อความแรก
               </button>
@@ -193,12 +193,12 @@ export const ClassroomAnnouncementsTab: React.FC<{
             const comments = commentsByAnn[ann.id] ?? [];
             const isOpen = expandedId === ann.id;
             return (
-              <article key={ann.id} className="bg-white border border-[#E0D7CB] rounded-2xl p-5 space-y-4">
+              <article key={ann.id} className="bg-white border border-[#E6DED3] rounded-2xl p-5 space-y-4">
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#87796C] tabular-nums">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#887A6D] tabular-nums">
                       {ann.pinned && (
-                        <span className="inline-flex items-center gap-1 font-medium text-[#8B6B52]">
+                        <span className="inline-flex items-center gap-1 font-medium text-[#795B45]">
                           <Pin className="w-3 h-3" />
                           ปักหมุด
                         </span>
@@ -207,7 +207,7 @@ export const ClassroomAnnouncementsTab: React.FC<{
                       <span>·</span>
                       <span>{formatThaiDateTime(ann.createdAt)}</span>
                     </div>
-                    <h4 className="text-base font-semibold text-[#302820]">{ann.title}</h4>
+                    <h4 className="text-base font-semibold text-[#342A23]">{ann.title}</h4>
                   </div>
                   {isStaff && (
                     <div className="flex items-center gap-1.5 shrink-0">
@@ -217,8 +217,8 @@ export const ClassroomAnnouncementsTab: React.FC<{
                         aria-label={ann.pinned ? 'เลิกปักหมุด' : 'ปักหมุดประกาศ'}
                         className={`p-2 rounded-lg border text-xs transition-colors ${
                           ann.pinned
-                            ? 'border-[#8B6B52] bg-[#FAF7F2] text-[#8B6B52]'
-                            : 'border-[#E0D7CB] text-[#87796C] hover:text-[#302820]'
+                            ? 'border-[#795B45] bg-[#FAF6F0] text-[#795B45]'
+                            : 'border-[#E6DED3] text-[#887A6D] hover:text-[#342A23]'
                         }`}
                       >
                         <Pin className="w-3.5 h-3.5" />
@@ -227,7 +227,7 @@ export const ClassroomAnnouncementsTab: React.FC<{
                         type="button"
                         onClick={() => setDeleteTarget(ann)}
                         aria-label={`ลบประกาศ ${ann.title}`}
-                        className="p-2 rounded-lg border border-[#E0D7CB] text-[#87796C] hover:text-[#9B4B44]"
+                        className="p-2 rounded-lg border border-[#E6DED3] text-[#887A6D] hover:text-[#B66D62]"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -242,7 +242,7 @@ export const ClassroomAnnouncementsTab: React.FC<{
                   <button
                     type="button"
                     onClick={() => void toggleComments(ann.id)}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#8B6B52] hover:underline"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#795B45] hover:underline"
                   >
                     <MessageSquare className="w-3.5 h-3.5" />
                     {isOpen ? 'ซ่อนความคิดเห็น' : 'ดูและแสดงความคิดเห็น'}
@@ -252,21 +252,21 @@ export const ClassroomAnnouncementsTab: React.FC<{
                 {isOpen && (
                   <div className="pt-3 space-y-3 border-t border-[#F5F1EA]">
                     {comments.length === 0 ? (
-                      <p className="text-xs text-[#87796C]">ยังไม่มีความคิดเห็นในประกาศนี้</p>
+                      <p className="text-xs text-[#887A6D]">ยังไม่มีความคิดเห็นในประกาศนี้</p>
                     ) : (
                       <ul className="space-y-2.5">
                         {comments.map((c) => (
                           <li
                             key={c.id}
-                            className={`p-3 rounded-xl bg-[#FAF7F2] border border-[#EBE4DA] text-sm space-y-1 ${
+                            className={`p-3 rounded-xl bg-[#FAF6F0] border border-[#EEE7DD] text-sm space-y-1 ${
                               c.replyToId ? 'ml-6' : ''
                             }`}
                           >
-                            <div className="flex items-center justify-between gap-2 text-xs text-[#87796C]">
-                              <span className="font-medium text-[#302820]">
+                            <div className="flex items-center justify-between gap-2 text-xs text-[#887A6D]">
+                              <span className="font-medium text-[#342A23]">
                                 {c.authorName}
                                 {c.authorRole && (
-                                  <span className="font-normal text-[#87796C]">
+                                  <span className="font-normal text-[#887A6D]">
                                     {' '}
                                     · {ROLE_LABELS_TH[c.authorRole]}
                                   </span>
@@ -277,7 +277,7 @@ export const ClassroomAnnouncementsTab: React.FC<{
                                   <button
                                     type="button"
                                     onClick={() => setReplyTo(c)}
-                                    className="text-[#8B6B52] hover:underline"
+                                    className="text-[#795B45] hover:underline"
                                   >
                                     ตอบกลับ
                                   </button>
@@ -287,14 +287,14 @@ export const ClassroomAnnouncementsTab: React.FC<{
                                     type="button"
                                     onClick={() => void handleDeleteComment(ann.id, c.id)}
                                     aria-label="ลบความคิดเห็น"
-                                    className="hover:text-[#9B4B44]"
+                                    className="hover:text-[#B66D62]"
                                   >
                                     <Trash2 className="w-3 h-3" />
                                   </button>
                                 )}
                               </div>
                             </div>
-                            <p className="text-[#302820] whitespace-pre-wrap leading-snug">{c.content}</p>
+                            <p className="text-[#342A23] whitespace-pre-wrap leading-snug">{c.content}</p>
                           </li>
                         ))}
                       </ul>
@@ -303,7 +303,7 @@ export const ClassroomAnnouncementsTab: React.FC<{
                     {canComment ? (
                       <div className="space-y-1.5">
                         {replyTo && (
-                          <div className="flex items-center justify-between text-xs text-[#8B6B52]">
+                          <div className="flex items-center justify-between text-xs text-[#795B45]">
                             <span>กำลังตอบกลับ {replyTo.authorName}</span>
                             <button type="button" onClick={() => setReplyTo(null)} className="hover:underline">
                               ยกเลิก
@@ -316,13 +316,13 @@ export const ClassroomAnnouncementsTab: React.FC<{
                             value={commentText}
                             onChange={(e) => setCommentText(e.target.value)}
                             placeholder="เขียนความคิดเห็นหรือคำถาม..."
-                            className="flex-1 px-3 py-2 rounded-lg border border-[#E0D7CB] text-sm focus:border-[#8B6B52] outline-none"
+                            className="flex-1 px-3 py-2 rounded-lg border border-[#E6DED3] text-sm focus:border-[#795B45] outline-none"
                           />
                           <button
                             type="button"
                             disabled={postingComment || !commentText.trim()}
                             onClick={() => void handleAddComment(ann.id)}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#8B6B52] text-white text-xs font-medium hover:bg-[#74563F] disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#795B45] text-white text-xs font-medium hover:bg-[#453326] disabled:opacity-50"
                           >
                             <Send className="w-3.5 h-3.5" />
                             ส่ง
@@ -330,7 +330,7 @@ export const ClassroomAnnouncementsTab: React.FC<{
                         </div>
                       </div>
                     ) : (
-                      <p className="text-xs text-[#87796C]">เจ้าของกลุ่มปิดการแสดงความคิดเห็นชั่วคราว</p>
+                      <p className="text-xs text-[#887A6D]">เจ้าของกลุ่มปิดการแสดงความคิดเห็นชั่วคราว</p>
                     )}
                   </div>
                 )}
@@ -343,7 +343,7 @@ export const ClassroomAnnouncementsTab: React.FC<{
       <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="สร้างประกาศใหม่" maxWidth="max-w-xl">
         <form onSubmit={handlePublish} className="space-y-4">
           <div className="space-y-1.5">
-            <label htmlFor="ann-title" className="block text-sm font-medium text-[#302820]">
+            <label htmlFor="ann-title" className="block text-sm font-medium text-[#342A23]">
               หัวข้อประกาศ *
             </label>
             <input
@@ -353,11 +353,11 @@ export const ClassroomAnnouncementsTab: React.FC<{
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="เช่น แจ้งเลื่อนสอบเก็บคะแนนครั้งที่ 1"
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm focus:border-[#8B6B52] outline-none"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm focus:border-[#795B45] outline-none"
             />
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="ann-content" className="block text-sm font-medium text-[#302820]">
+            <label htmlFor="ann-content" className="block text-sm font-medium text-[#342A23]">
               เนื้อหาประกาศ *
             </label>
             <textarea
@@ -368,31 +368,31 @@ export const ClassroomAnnouncementsTab: React.FC<{
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="รายละเอียดที่ต้องการแจ้งหรือพูดคุยกับเพื่อนในกลุ่ม"
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E0D7CB] text-sm focus:border-[#8B6B52] outline-none resize-none"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6DED3] text-sm focus:border-[#795B45] outline-none resize-none"
             />
           </div>
-          <label className="inline-flex items-center gap-2 text-sm text-[#302820] cursor-pointer">
+          <label className="inline-flex items-center gap-2 text-sm text-[#342A23] cursor-pointer">
             <input
               type="checkbox"
               checked={pinned}
               onChange={(e) => setPinned(e.target.checked)}
-              className="rounded border-[#D9CFC2] accent-[#8B6B52]"
+              className="rounded border-[#D9CFC2] accent-[#795B45]"
             />
             ปักหมุดประกาศนี้ไว้ด้านบน
           </label>
           <DriveAttachmentEditor attachments={attachments} onChange={setAttachments} />
-          <div className="flex justify-end gap-3 pt-3 border-t border-[#EBE4DA]">
+          <div className="flex justify-end gap-3 pt-3 border-t border-[#EEE7DD]">
             <button
               type="button"
               onClick={() => setCreateOpen(false)}
-              className="px-4 py-2 rounded-lg border border-[#E0D7CB] text-sm font-medium text-[#302820]"
+              className="px-4 py-2 rounded-lg border border-[#E6DED3] text-sm font-medium text-[#342A23]"
             >
               ยกเลิก
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F] disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#795B45] text-white text-sm font-medium hover:bg-[#453326] disabled:opacity-60"
             >
               {saving && <Loader2 className="w-4 h-4 animate-spin" />}
               เผยแพร่ประกาศ

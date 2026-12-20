@@ -1,13 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import {
   CheckCircle2,
-  Circle,
   Clock,
   Copy,
   ExternalLink,
   Pencil,
   Plus,
-  Search,
   Share2,
   Trash2,
 } from 'lucide-react';
@@ -28,7 +26,18 @@ import {
 import { formatThaiDateTime } from '../utils/thaiDate';
 import { isSafeHttpUrl } from '../utils/drive';
 import { getThaiErrorMessage } from '../services/firebase/config';
-import { ConfirmDialog, EmptyState, LoadingRows, Modal } from '../components/ui/Common';
+import {
+  ConfirmDialog,
+  EmptyState,
+  LoadingRows,
+  Modal,
+  PrimaryButton,
+  ProgressIndicator,
+  SearchField,
+  SecondaryButton,
+  SubjectBadge,
+  TaskCheckButton,
+} from '../components/ui/Common';
 import { TaskFormModal } from '../components/tasks/TaskFormModal';
 import {
   HOMEWORK_CATEGORY_LABELS_TH,
@@ -50,7 +59,16 @@ const VIEW_TABS: { id: HomeworkViewFilter; label: string }[] = [
 ];
 
 export const HomeworkPage: React.FC = () => {
-  const { user, profile, subjects, homeworkTasks, homeworkLoading, memberships, refreshHomeworkTasks, pushToast } = useApp();
+  const {
+    user,
+    profile,
+    subjects,
+    homeworkTasks,
+    homeworkLoading,
+    memberships,
+    refreshHomeworkTasks,
+    pushToast,
+  } = useApp();
 
   const [view, setView] = useState<HomeworkViewFilter>('all');
   const [subjectFilter, setSubjectFilter] = useState('all');
@@ -94,7 +112,7 @@ export const HomeworkPage: React.FC = () => {
         } else {
           groups.set(key, {
             label: s?.name || t.subjectName || 'ไม่ระบุรายวิชา',
-            color: s?.color || '#87796C',
+            color: s?.color || '#887A6D',
             items: [t],
           });
         }
@@ -104,9 +122,9 @@ export const HomeworkPage: React.FC = () => {
     if (view === 'by_priority') {
       const order: AssignmentPriority[] = ['high', 'medium', 'low'];
       const colorMap: Record<AssignmentPriority, string> = {
-        high: '#9B4B44',
-        medium: '#A27136',
-        low: '#5B7C65',
+        high: '#B66D62',
+        medium: '#B68B50',
+        low: '#71866C',
       };
       return order
         .map((p) => ({
@@ -187,23 +205,18 @@ export const HomeworkPage: React.FC = () => {
     return (
       <article
         key={task.id}
-        className={`bg-white border rounded-xl p-4 flex flex-col gap-3 transition-colors ${
-          overdue ? 'border-[#E6C5C1]' : 'border-[#E0D7CB] hover:border-[#C7B9A8]'
+        className={`cafe-card cafe-card-interactive p-4 sm:p-5 flex flex-col gap-3 ${
+          overdue ? 'border-[#E6C5BE] bg-[#FFFDFC]' : ''
         }`}
       >
         <div className="flex items-start gap-3">
-          <button
-            type="button"
-            onClick={() => void handleToggle(task)}
-            aria-label={done ? 'ยกเลิกสถานะเสร็จสิ้น' : 'ทำเครื่องหมายเสร็จสิ้น'}
-            className="mt-0.5 shrink-0"
-          >
-            {done ? (
-              <CheckCircle2 className="w-5 h-5 text-[#5B7C65]" />
-            ) : (
-              <Circle className="w-5 h-5 text-[#B18B6A] hover:text-[#8B6B52]" />
-            )}
-          </button>
+          <div className="mt-0.5">
+            <TaskCheckButton
+              checked={done}
+              onToggle={() => void handleToggle(task)}
+              ariaLabel={done ? `ยกเลิกสถานะเสร็จสิ้น ${task.title}` : `ทำเครื่องหมายเสร็จสิ้น ${task.title}`}
+            />
+          </div>
 
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -213,8 +226,8 @@ export const HomeworkPage: React.FC = () => {
                   setEditingTask(task);
                   setFormOpen(true);
                 }}
-                className={`text-left text-base font-semibold leading-snug hover:text-[#8B6B52] ${
-                  done ? 'line-through text-[#87796C]' : 'text-[#302820]'
+                className={`text-left text-base font-semibold leading-snug transition-colors hover:text-[#795B45] ${
+                  done ? 'line-through text-[#887A6D]' : 'text-[#342A23]'
                 }`}
               >
                 {task.title}
@@ -222,10 +235,10 @@ export const HomeworkPage: React.FC = () => {
               <span
                 className={`text-xs font-medium whitespace-nowrap ${
                   task.priority === 'high'
-                    ? 'text-[#9B4B44]'
+                    ? 'text-[#B66D62]'
                     : task.priority === 'medium'
-                    ? 'text-[#A27136]'
-                    : 'text-[#5B7C65]'
+                    ? 'text-[#B68B50]'
+                    : 'text-[#71866C]'
                 }`}
               >
                 สำคัญ{PRIORITY_LABELS_TH[task.priority]}
@@ -233,25 +246,22 @@ export const HomeworkPage: React.FC = () => {
             </div>
 
             {task.description && (
-              <p className="text-sm text-[#87796C] mt-1 line-clamp-2">{task.description}</p>
+              <p className="text-sm text-[#887A6D] mt-1 line-clamp-2">{task.description}</p>
             )}
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-2.5 text-xs text-[#87796C]">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-2.5 text-xs text-[#887A6D]">
               {(subj?.name || task.subjectName) && (
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#6A5D52]">
-                  <span
-                    className="w-2.5 h-2.5 rounded-full shrink-0"
-                    style={{ backgroundColor: subj?.color || '#B18B6A' }}
-                  />
-                  {subj?.name || task.subjectName}
-                </span>
+                <SubjectBadge
+                  name={subj?.name || task.subjectName || ''}
+                  color={subj?.color || '#B58B68'}
+                />
               )}
               <span>{HOMEWORK_CATEGORY_LABELS_TH[task.category]}</span>
               <span>{HOMEWORK_STATUS_LABELS_TH[task.status]}</span>
               {task.dueAt && (
                 <span
                   className={`inline-flex items-center gap-1 tabular-nums ${
-                    overdue ? 'text-[#9B4B44] font-semibold' : ''
+                    overdue ? 'text-[#B66D62] font-semibold' : ''
                   }`}
                 >
                   <Clock className="w-3.5 h-3.5" />
@@ -265,42 +275,38 @@ export const HomeworkPage: React.FC = () => {
             </div>
 
             {subProg.total > 0 && (
-              <div className="mt-3 space-y-1">
-                <div className="flex justify-between text-[11px] text-[#87796C] tabular-nums">
-                  <span>ความคืบหน้างานย่อย</span>
-                  <span>
-                    {subProg.done}/{subProg.total} ({subProg.percent}%)
-                  </span>
-                </div>
-                <div className="h-1.5 rounded-full bg-[#EBE4DA] overflow-hidden">
-                  <div
-                    className="h-full bg-[#8B6B52] transition-all"
-                    style={{ width: `${subProg.percent}%` }}
-                  />
-                </div>
+              <div className="mt-3">
+                <ProgressIndicator
+                  value={subProg.percent}
+                  label={`ความคืบหน้างานย่อย (${subProg.done}/${subProg.total})`}
+                  showPercent
+                  heightClass="h-1.5"
+                />
               </div>
             )}
 
             {task.driveLinks && task.driveLinks.length > 0 && (
-              <div className="flex flex-wrap gap-2 mt-3">
-                {task.driveLinks.filter((l) => isSafeHttpUrl(l.url)).map((link, idx) => (
-                  <a
-                    key={`${link.url}-${idx}`}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#8B6B52] hover:underline"
-                  >
-                    <ExternalLink className="w-3 h-3" />
-                    {link.name}
-                  </a>
-                ))}
+              <div className="flex flex-wrap gap-3 mt-3">
+                {task.driveLinks
+                  .filter((l) => isSafeHttpUrl(l.url))
+                  .map((link, idx) => (
+                    <a
+                      key={`${link.url}-${idx}`}
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#795B45] hover:text-[#453326] hover:underline"
+                    >
+                      <ExternalLink className="w-3 h-3" />
+                      {link.name}
+                    </a>
+                  ))}
               </div>
             )}
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-1.5 pt-2 border-t border-[#F5F1EA]">
+        <div className="flex flex-wrap items-center justify-end gap-1.5 pt-2.5 border-t border-[#F5F1EA]">
           {memberships.length > 0 && (
             <button
               type="button"
@@ -308,7 +314,7 @@ export const HomeworkPage: React.FC = () => {
                 setShareTarget(task);
                 setShareClassroomId(memberships[0]?.classroomId || '');
               }}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#6A5D52] hover:bg-[#FAF7F2] hover:text-[#8B6B52]"
+              className="cafe-press inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[8px] text-xs font-medium text-[#6A5C50] hover:bg-[#FAF6F0] hover:text-[#795B45]"
             >
               <Share2 className="w-3.5 h-3.5" />
               แชร์เข้ากลุ่ม
@@ -317,7 +323,7 @@ export const HomeworkPage: React.FC = () => {
           <button
             type="button"
             onClick={() => void handleDuplicate(task)}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#6A5D52] hover:bg-[#FAF7F2]"
+            className="cafe-press inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[8px] text-xs font-medium text-[#6A5C50] hover:bg-[#FAF6F0]"
           >
             <Copy className="w-3.5 h-3.5" />
             ทำสำเนา
@@ -328,7 +334,7 @@ export const HomeworkPage: React.FC = () => {
               setEditingTask(task);
               setFormOpen(true);
             }}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#6A5D52] hover:bg-[#FAF7F2]"
+            className="cafe-press inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[8px] text-xs font-medium text-[#6A5C50] hover:bg-[#FAF6F0]"
           >
             <Pencil className="w-3.5 h-3.5" />
             แก้ไข
@@ -336,7 +342,7 @@ export const HomeworkPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setDeleteTarget(task)}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#9B4B44] hover:bg-[#F9ECEA]"
+            className="cafe-press inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[8px] text-xs font-medium text-[#B66D62] hover:bg-[#F9ECE9]"
           >
             <Trash2 className="w-3.5 h-3.5" />
             ลบ
@@ -350,35 +356,33 @@ export const HomeworkPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-semibold text-[#302820]">การบ้านของฉัน</h2>
-          <p className="text-sm text-[#87796C] mt-0.5">
-            จัดการรายการงาน แยกงานย่อย และติดตามกำหนดส่งส่วนตัวทั้งหมด
+          <h2 className="text-2xl font-semibold text-[#342A23] tracking-tight">สมุดการบ้านของฉัน</h2>
+          <p className="text-sm text-[#887A6D] mt-0.5">
+            จัดการรายการงาน แยกงานย่อย และติดตามกำหนดส่งส่วนตัวทั้งหมดอย่างเป็นระเบียบ
           </p>
         </div>
-        <button
-          type="button"
+        <PrimaryButton
           onClick={() => {
             setEditingTask(null);
             setFormOpen(true);
           }}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F]"
         >
           <Plus className="w-4 h-4" />
           เพิ่มการบ้านใหม่
-        </button>
+        </PrimaryButton>
       </div>
 
       {/* View tabs */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-[#E0D7CB]">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-[#E6DED3]">
         {VIEW_TABS.map((tab) => (
           <button
             key={tab.id}
             type="button"
             onClick={() => setView(tab.id)}
-            className={`px-3 py-2 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
+            className={`cafe-press px-3 py-2 text-sm font-medium whitespace-nowrap border-b-2 ${
               view === tab.id
-                ? 'border-[#8B6B52] text-[#302820]'
-                : 'border-transparent text-[#87796C] hover:text-[#302820]'
+                ? 'border-[#795B45] text-[#342A23]'
+                : 'border-transparent text-[#887A6D] hover:text-[#342A23]'
             }`}
           >
             {tab.label}
@@ -388,21 +392,17 @@ export const HomeworkPage: React.FC = () => {
 
       {/* Search & Filters */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <div className="relative lg:col-span-2">
-          <Search className="w-4 h-4 text-[#87796C] absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="ค้นหาชื่องาน รายวิชา หรือรายละเอียด..."
-            className="w-full pl-9 pr-3 py-2 rounded-lg border border-[#E0D7CB] bg-white text-sm text-[#302820] focus:border-[#8B6B52] outline-none"
-          />
-        </div>
+        <SearchField
+          value={search}
+          onChange={setSearch}
+          placeholder="ค้นหาชื่องาน รายวิชา หรือรายละเอียด..."
+          className="lg:col-span-2"
+        />
         <select
           value={subjectFilter}
           onChange={(e) => setSubjectFilter(e.target.value)}
           aria-label="กรองตามรายวิชา"
-          className="px-3 py-2 rounded-lg border border-[#E0D7CB] bg-white text-sm text-[#302820] outline-none"
+          className="px-3 py-2 rounded-[10px] border border-[#E6DED3] bg-[#FFFEFB] text-sm text-[#342A23] focus:border-[#795B45] outline-none"
         >
           <option value="all">ทุกรายวิชา</option>
           <option value="unassigned">ไม่ระบุรายวิชา</option>
@@ -416,7 +416,7 @@ export const HomeworkPage: React.FC = () => {
           value={priorityFilter}
           onChange={(e) => setPriorityFilter(e.target.value as AssignmentPriority | 'all')}
           aria-label="กรองตามความสำคัญ"
-          className="px-3 py-2 rounded-lg border border-[#E0D7CB] bg-white text-sm text-[#302820] outline-none"
+          className="px-3 py-2 rounded-[10px] border border-[#E6DED3] bg-[#FFFEFB] text-sm text-[#342A23] focus:border-[#795B45] outline-none"
         >
           <option value="all">ทุกระดับความสำคัญ</option>
           <option value="high">สูง</option>
@@ -427,7 +427,7 @@ export const HomeworkPage: React.FC = () => {
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as HomeworkSortBy)}
           aria-label="เรียงลำดับ"
-          className="px-3 py-2 rounded-lg border border-[#E0D7CB] bg-white text-sm text-[#302820] outline-none"
+          className="px-3 py-2 rounded-[10px] border border-[#E6DED3] bg-[#FFFEFB] text-sm text-[#342A23] focus:border-[#795B45] outline-none"
         >
           <option value="due_asc">กำหนดส่งใกล้สุด</option>
           <option value="due_desc">กำหนดส่งไกลสุด</option>
@@ -437,17 +437,17 @@ export const HomeworkPage: React.FC = () => {
       </div>
 
       {/* Status filter strip */}
-      <div className="flex flex-wrap items-center gap-3 text-xs text-[#87796C]">
-        <span>สถานะ:</span>
+      <div className="flex flex-wrap items-center gap-2 text-xs text-[#887A6D]">
+        <span className="mr-1">สถานะ:</span>
         {(['all', 'not_started', 'in_progress', 'completed'] as const).map((st) => (
           <button
             key={st}
             type="button"
             onClick={() => setStatusFilter(st)}
-            className={`px-2.5 py-1 rounded-md border transition-colors ${
+            className={`cafe-press px-3 py-1.5 rounded-[8px] border ${
               statusFilter === st
-                ? 'bg-[#8B6B52] text-white border-[#8B6B52]'
-                : 'bg-white border-[#E0D7CB] text-[#6A5D52] hover:bg-[#FAF7F2]'
+                ? 'bg-[#795B45] text-[#FFFEFB] border-[#795B45]'
+                : 'bg-[#FFFEFB] border-[#E6DED3] text-[#6A5C50] hover:bg-[#FAF6F0]'
             }`}
           >
             {st === 'all' ? 'ทั้งหมด' : HOMEWORK_STATUS_LABELS_TH[st]}
@@ -465,24 +465,22 @@ export const HomeworkPage: React.FC = () => {
           title="ไม่พบการบ้านในมุมมองนี้"
           description="ลองปรับตัวกรอง หรือกดเพิ่มการบ้านใหม่เพื่อเริ่มจัดการงานของคุณ"
           action={
-            <button
-              type="button"
+            <PrimaryButton
               onClick={() => {
                 setEditingTask(null);
                 setFormOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F]"
             >
               <Plus className="w-4 h-4" />
               เพิ่มการบ้านใหม่
-            </button>
+            </PrimaryButton>
           }
         />
       ) : groupedTasks ? (
         <div className="space-y-6">
           {groupedTasks.map((group) => (
             <section key={group.label} className="space-y-3">
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-[#302820]">
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-[#342A23]">
                 <span
                   className="w-2.5 h-2.5 rounded-full"
                   style={{ backgroundColor: group.color }}
@@ -524,15 +522,17 @@ export const HomeworkPage: React.FC = () => {
         maxWidth="max-w-md"
       >
         <div className="space-y-4">
-          <div className="p-3 rounded-lg bg-[#FAF7F2] border border-[#EBE4DA] text-sm font-medium text-[#302820]">
+          <div className="p-3 rounded-[10px] bg-[#FAF6F0] border border-[#EEE7DD] text-sm font-medium text-[#342A23]">
             {shareTarget?.title}
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#302820] mb-1.5">เลือกกลุ่มที่ต้องการแชร์</label>
+            <label className="block text-sm font-medium text-[#342A23] mb-1.5">
+              เลือกกลุ่มที่ต้องการแชร์
+            </label>
             <select
               value={shareClassroomId}
               onChange={(e) => setShareClassroomId(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-lg border border-[#E0D7CB] bg-white text-sm text-[#302820]"
+              className="w-full px-3 py-2.5 rounded-[10px] border border-[#E6DED3] bg-[#FFFEFB] text-sm text-[#342A23] focus:border-[#795B45] outline-none"
             >
               {memberships.map((m) => (
                 <option key={m.classroomId} value={m.classroomId}>
@@ -542,21 +542,14 @@ export const HomeworkPage: React.FC = () => {
             </select>
           </div>
           <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setShareTarget(null)}
-              className="px-4 py-2 rounded-lg border border-[#E0D7CB] text-sm font-medium text-[#302820]"
-            >
-              ยกเลิก
-            </button>
-            <button
-              type="button"
-              disabled={sharing || !shareClassroomId}
+            <SecondaryButton onClick={() => setShareTarget(null)}>ยกเลิก</SecondaryButton>
+            <PrimaryButton
+              loading={sharing}
+              disabled={!shareClassroomId}
               onClick={() => void handleShare()}
-              className="px-4 py-2 rounded-lg bg-[#8B6B52] text-white text-sm font-medium hover:bg-[#74563F] disabled:opacity-60"
             >
-              {sharing ? 'กำลังแชร์...' : 'ยืนยันแชร์งาน'}
-            </button>
+              ยืนยันแชร์งาน
+            </PrimaryButton>
           </div>
         </div>
       </Modal>
