@@ -182,9 +182,13 @@ export const TimetablePage: React.FC = () => {
                             type="button"
                             onClick={async () => {
                               if (!user) return;
-                              await deleteTimetableSlot(user.uid, slot.id);
-                              setSlots((prev) => prev.filter((s) => s.id !== slot.id));
-                              pushToast('ลบคาบเรียนเรียบร้อยแล้ว', 'success');
+                              try {
+                                await deleteTimetableSlot(user.uid, slot.id);
+                                setSlots((prev) => prev.filter((s) => s.id !== slot.id));
+                                pushToast('ลบคาบเรียนเรียบร้อยแล้ว', 'success');
+                              } catch (err) {
+                                pushToast(getThaiErrorMessage(err), 'error');
+                              }
                             }}
                             aria-label={`ลบคาบ ${slot.subject}`}
                             className="p-1.5 text-[#87796C] hover:text-[#9B4B44]"

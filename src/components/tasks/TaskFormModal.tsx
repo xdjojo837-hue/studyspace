@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Timestamp } from 'firebase/firestore';
 import { CheckSquare, Loader2, Plus, Share2, Square, Trash2 } from 'lucide-react';
 import { DriveAttachmentEditor, Modal } from '../ui/Common';
 import { useApp } from '../../contexts/AppContext';
@@ -137,7 +138,8 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
       let savedTask: HomeworkTask | null = editingTask ?? null;
       if (editingTask) {
         await updateHomeworkTask(user.uid, editingTask.id, payload);
-        savedTask = { ...editingTask, ...payload, dueAt: undefined } as HomeworkTask;
+        const nextDueAtTs = dueAt ? Timestamp.fromDate(dueAt) : undefined;
+        savedTask = { ...editingTask, ...payload, dueAt: nextDueAtTs } as HomeworkTask;
         if (shareClassroomId) {
           const fresh = {
             ...editingTask,
@@ -145,6 +147,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
             description: payload.description,
             subjectName: payload.subjectName,
             category: payload.category,
+            dueAt: nextDueAtTs,
             priority: payload.priority,
             driveLinks: payload.driveLinks,
           } as HomeworkTask;

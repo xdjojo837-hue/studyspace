@@ -94,6 +94,24 @@ export const MaterialsAndNotesPage: React.FC = () => {
   const [lastSavedText, setLastSavedText] = useState('');
   const [pendingSwitchAction, setPendingSwitchAction] = useState<(() => void) | null>(null);
   const autosaveTimerRef = useRef<number | null>(null);
+  const activeNoteIdRef = useRef<string | undefined>(undefined);
+  const savingInFlightRef = useRef(false);
+  const pendingResaveRef = useRef(false);
+
+  const draftSignature = useMemo(
+    () =>
+      JSON.stringify([
+        noteTitle.trim(),
+        noteSubjectId,
+        noteSubject.trim(),
+        noteTaskId,
+        noteContent,
+        noteLinks,
+      ]),
+    [noteTitle, noteSubjectId, noteSubject, noteTaskId, noteContent, noteLinks]
+  );
+  const latestDraftSigRef = useRef(draftSignature);
+  latestDraftSigRef.current = draftSignature;
 
   useEffect(() => {
     if (!user) return;
@@ -124,12 +142,19 @@ export const MaterialsAndNotesPage: React.FC = () => {
   const persistCurrentNote = useCallback(
     async (silent = false) => {
       if (!user || !noteTitle.trim()) return;
+      if (savingInFlightRef.current) {
+        pendingResaveRef.current = true;
+        return;
+      }
+      savingInFlightRef.current = true;
+      const capturedSig = latestDraftSigRef.current;
+      const targetId = activeNoteIdRef.current;
       setSavingNote(true);
       try {
         const subj = subjects.find((s) => s.id === noteSubjectId);
         const task = homeworkTasks.find((t) => t.id === noteTaskId);
         const saved = await saveNote(user.uid, {
-          id: editingNoteId,
+          id: targetId,
           title: noteTitle.trim(),
           subjectId: subj?.id ?? '',
           subject: subj?.name || noteSubject.trim(),
@@ -138,11 +163,16 @@ export const MaterialsAndNotesPage: React.FC = () => {
           content: noteContent,
           externalLinks: noteLinks,
         });
-        setNotes((prev) =>
-          editingNoteId ? prev.map((n) => (n.id === saved.id ? saved : n)) : [saved, ...prev]
-        );
+        activeNoteIdRef.current = saved.id;
         setEditingNoteId(saved.id);
-        setDirty(false);
+        setNotes((prev) =>
+          prev.some((n) => n.id === saved.id)
+            ? prev.map((n) => (n.id === saved.id ? saved : n))
+            : [saved, ...prev]
+        );
+        if (latestDraftSigRef.current === capturedSig) {
+          setDirty(false);
+        }
         const hhmm = new Intl.DateTimeFormat('th-TH', {
           timeZone: 'Asia/Bangkok',
           hour: '2-digit',
@@ -151,17 +181,22 @@ export const MaterialsAndNotesPage: React.FC = () => {
         setLastSavedText(`บันทึกล่าสุด ${hhmm} น.`);
         if (!silent) pushToast('บันทึกสมุดโน้ตเรียบร้อยแล้ว', 'success');
       } catch (err) {
+        setLastSavedText('บันทึกไม่สำเร็จ กรุณากดบันทึกอีกครั้ง');
         if (!silent) pushToast(getThaiErrorMessage(err), 'error');
       } finally {
+        savingInFlightRef.current = false;
         setSavingNote(false);
+        if (pendingResaveRef.current) {
+          pendingResaveRef.current = false;
+        }
       }
     },
-    [user, noteTitle, noteSubjectId, noteSubject, noteTaskId, noteContent, noteLinks, editingNoteId, subjects, homeworkTasks, pushToast]
+    [user, noteTitle, noteSubjectId, noteSubject, noteTaskId, noteContent, noteLinks, subjects, homeworkTasks, pushToast]
   );
 
   // Debounced autosave (1.5s) when editing an existing/titled note
   useEffect(() => {
-    if (!dirty || !noteTitle.trim() || !user) return;
+    if (!dirty || !noteTitle.trim() || !user || savingNote) return;
     if (autosaveTimerRef.current) window.clearTimeout(autosaveTimerRef.current);
     autosaveTimerRef.current = window.setTimeout(() => {
       void persistCurrentNote(true);
@@ -169,7 +204,7 @@ export const MaterialsAndNotesPage: React.FC = () => {
     return () => {
       if (autosaveTimerRef.current) window.clearTimeout(autosaveTimerRef.current);
     };
-  }, [dirty, noteTitle, noteContent, noteSubjectId, noteSubject, noteTaskId, noteLinks, user, persistCurrentNote]);
+  }, [dirty, savingNote, draftSignature, noteTitle, user, persistCurrentNote]);
 
   // Warn before closing tab with unsaved changes
   useEffect(() => {
@@ -182,7 +217,17 @@ export const MaterialsAndNotesPage: React.FC = () => {
     return () => window.removeEventListener('beforeunload', handler);
   }, [dirty]);
 
+  const clearPendingAutosave = () => {
+    if (autosaveTimerRef.current) {
+      window.clearTimeout(autosaveTimerRef.current);
+      autosaveTimerRef.current = null;
+    }
+    pendingResaveRef.current = false;
+  };
+
   const applyNewNote = () => {
+    clearPendingAutosave();
+    activeNoteIdRef.current = undefined;
     setEditingNoteId(undefined);
     setNoteTitle('');
     setNoteSubjectId('');
@@ -196,6 +241,8 @@ export const MaterialsAndNotesPage: React.FC = () => {
   };
 
   const applySelectNote = (n: StudyNote) => {
+    clearPendingAutosave();
+    activeNoteIdRef.current = n.id;
     setEditingNoteId(n.id);
     setNoteTitle(n.title);
     setNoteSubjectId(n.subjectId || '');
@@ -336,10 +383,14 @@ export const MaterialsAndNotesPage: React.FC = () => {
                       type="button"
                       onClick={async () => {
                         if (!user) return;
-                        await deleteNote(user.uid, n.id);
-                        setNotes((prev) => prev.filter((item) => item.id !== n.id));
-                        if (editingNoteId === n.id) applyNewNote();
-                        pushToast('ลบบันทึกเรียบร้อยแล้ว', 'success');
+                        try {
+                          await deleteNote(user.uid, n.id);
+                          setNotes((prev) => prev.filter((item) => item.id !== n.id));
+                          if (activeNoteIdRef.current === n.id) applyNewNote();
+                          pushToast('ลบบันทึกเรียบร้อยแล้ว', 'success');
+                        } catch (err) {
+                          pushToast(getThaiErrorMessage(err), 'error');
+                        }
                       }}
                       aria-label={`ลบบันทึก ${n.title}`}
                       className="text-[#87796C] hover:text-[#9B4B44] shrink-0"

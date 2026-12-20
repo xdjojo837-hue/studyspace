@@ -54,6 +54,8 @@ export const FocusModePage: React.FC = () => {
 
   const selectedSubject = subjects.find((s) => s.id === subjectId);
   const selectedTask = homeworkTasks.find((t) => t.id === taskId);
+  const completedForEndTimeRef = useRef<number | null>(null);
+  const handleCompleteRef = useRef<(overrideMinutes?: number) => Promise<void>>(async () => {});
 
   useEffect(() => {
     soundEngineRef.current = new AmbientSoundEngine();
@@ -85,11 +87,12 @@ export const FocusModePage: React.FC = () => {
     const tick = () => {
       const rem = calculateRemainingSeconds(endTimeMs, pausedRemaining, Date.now());
       setDisplaySeconds(rem);
-      if (rem <= 0) {
+      if (rem <= 0 && endTimeMs !== null && completedForEndTimeRef.current !== endTimeMs) {
+        completedForEndTimeRef.current = endTimeMs;
         setIsRunning(false);
         setEndTimeMs(null);
         setPausedRemaining(0);
-        void handleComplete(plannedMinutes);
+        void handleCompleteRef.current(plannedMinutes);
       }
     };
     tick();
@@ -126,6 +129,7 @@ export const FocusModePage: React.FC = () => {
   };
 
   const selectMode = (next: FocusMode) => {
+    completedForEndTimeRef.current = null;
     setIsRunning(false);
     setEndTimeMs(null);
     setMode(next);
@@ -135,6 +139,7 @@ export const FocusModePage: React.FC = () => {
   };
 
   const handleStart = () => {
+    completedForEndTimeRef.current = null;
     const startRem = displaySeconds > 0 ? displaySeconds : plannedSeconds;
     setPausedRemaining(startRem);
     setEndTimeMs(Date.now() + startRem * 1000);
@@ -143,6 +148,7 @@ export const FocusModePage: React.FC = () => {
 
   const handlePause = () => {
     const rem = calculateRemainingSeconds(endTimeMs, pausedRemaining, Date.now());
+    completedForEndTimeRef.current = null;
     setIsRunning(false);
     setEndTimeMs(null);
     setPausedRemaining(rem);
@@ -150,6 +156,7 @@ export const FocusModePage: React.FC = () => {
   };
 
   const handleReset = () => {
+    completedForEndTimeRef.current = null;
     setIsRunning(false);
     setEndTimeMs(null);
     setPausedRemaining(plannedSeconds);
@@ -183,6 +190,7 @@ export const FocusModePage: React.FC = () => {
       pushToast(getThaiErrorMessage(err), 'error');
     }
   };
+  handleCompleteRef.current = handleComplete;
 
   const progress = Math.min(100, Math.max(0, ((plannedSeconds - displaySeconds) / Math.max(1, plannedSeconds)) * 100));
 

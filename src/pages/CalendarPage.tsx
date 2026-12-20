@@ -231,8 +231,9 @@ export const CalendarPage: React.FC = () => {
     setEvtSubjectId(ev.subjectId || '');
     setEvtDate(toBangkokDateKey(ev.startAt));
     const d = toJsDate(ev.startAt);
-    const hh = String(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', hour: '2-digit', hour12: false }).format(d));
-    const mm = String(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', minute: '2-digit' }).format(d)).padStart(2, '0');
+    const rawHour = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', hour: '2-digit', hour12: false }).format(d);
+    const hh = (rawHour === '24' ? '00' : rawHour).padStart(2, '0');
+    const mm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', minute: '2-digit' }).format(d).padStart(2, '0');
     setEvtTime(`${hh}:${mm}`);
     setEvtModalOpen(true);
   };

@@ -552,8 +552,8 @@ service cloud.firestore {
           && isValidUserMembership(incoming(), classroomId)
           && incoming().classroomId == existing().classroomId
           && incoming().joinedAt == existing().joinedAt
-          && exists(memberPath(classroomId, uid))
-          && incoming().role == get(memberPath(classroomId, uid)).data.role
+          && existsAfter(memberPath(classroomId, uid))
+          && incoming().role == getAfter(memberPath(classroomId, uid)).data.role
           && incoming().diff(existing()).affectedKeys().hasOnly(['classroomName', 'subject', 'teacherName', 'gradeLevel', 'roomNumber', 'coverImage', 'role']);
         allow delete: if isOwnerUid(uid) && isValidId(classroomId);
       }
@@ -721,7 +721,7 @@ service cloud.firestore {
         && incoming().createdBy == existing().createdBy
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'expiresAt', 'updatedAt']);
       allow delete: if isEmailVerified() && isClassStaff(existing().classroomId);
     }
 

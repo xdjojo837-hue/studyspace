@@ -13,6 +13,12 @@ type AuthMode = 'login' | 'register' | 'forgot';
 
 const HERO_IMAGE = '/src/assets/images/studyspace_auth_hero_1797682267544.jpg';
 
+function isMobileInAppBrowser(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  return /Line\/|FBAN|FBAV|FB_IAB|Instagram|Messenger|BytedanceWebview|TikTok|MicroMessenger|Twitter|; wv\)/i.test(ua);
+}
+
 const GoogleMark: React.FC = () => (
   <svg
     className="gsi-material-button-icon"
@@ -49,6 +55,7 @@ export const AuthScreen: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const inAppBrowser = isMobileInAppBrowser();
 
   const handleGoogleSignIn = async () => {
     setError(null);
@@ -219,6 +226,11 @@ export const AuthScreen: React.FC = () => {
 
             {mode !== 'forgot' && (
               <div className="space-y-3">
+                {inAppBrowser && (
+                  <div className="p-3 rounded-xl bg-[#FBF3E7] border border-[#E6D4B8] text-xs text-[#735229] leading-relaxed">
+                    คุณกำลังเปิดผ่านเบราว์เซอร์ในแอป (เช่น LINE/Facebook) ซึ่งอาจบล็อกหน้าต่างเข้าสู่ระบบ Google แนะนำให้เปิดลิงก์ใน Safari หรือ Chrome โดยตรง หรือใช้อีเมลและรหัสผ่านด้านล่างแทน
+                  </div>
+                )}
                 <button
                   type="button"
                   onClick={handleGoogleSignIn}

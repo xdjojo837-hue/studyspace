@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Bell, HardDrive, Loader2, LogOut, ShieldCheck, Trash2, Unlink } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import {
@@ -24,6 +24,13 @@ export const SettingsPage: React.FC = () => {
   const [deleting, setDeleting] = useState(false);
   const [notifPerm, setNotifPerm] = useState(() => getBrowserNotificationPermission());
 
+  useEffect(() => {
+    const nextName = profile?.displayName || user?.displayName || '';
+    if (nextName) {
+      setDisplayName((prev) => (prev ? prev : nextName));
+    }
+  }, [profile?.displayName, user?.displayName]);
+
   const ownedGroupsCount = memberships.filter((m) => m.role === 'owner').length;
 
   const handleSaveProfile = async (e: React.FormEvent) => {
@@ -43,14 +50,30 @@ export const SettingsPage: React.FC = () => {
 
   const handleToggleBrowserNotif = async () => {
     if (!user) return;
-    const perm = await requestBrowserNotificationPermission();
-    setNotifPerm(perm);
-    if (perm === 'granted') {
-      await updateUserProfileData(user.uid, { browserNotifications: true });
-      await refreshProfile();
-      pushToast('เปิดการแจ้งเตือนผ่านเบราว์เซอร์ขณะเปิดแอปแล้ว', 'success');
-    } else if (perm === 'denied') {
-      pushToast('เบราว์เซอร์ไม่อนุญาตการแจ้งเตือน กรุณาอนุญาตในการตั้งค่าเว็บไซต์', 'error');
+    try {
+      if (notifPerm === 'granted') {
+        const nextEnabled = !profile?.browserNotifications;
+        await updateUserProfileData(user.uid, { browserNotifications: nextEnabled });
+        await refreshProfile();
+        pushToast(
+          nextEnabled
+            ? 'เปิดการแจ้งเตือนผ่านเบราว์เซอร์ขณะเปิดแอปแล้ว'
+            : 'ปิดการแจ้งเตือนผ่านเบราว์เซอร์แล้ว',
+          nextEnabled ? 'success' : 'info'
+        );
+        return;
+      }
+      const perm = await requestBrowserNotificationPermission();
+      setNotifPerm(perm);
+      if (perm === 'granted') {
+        await updateUserProfileData(user.uid, { browserNotifications: true });
+        await refreshProfile();
+        pushToast('เปิดการแจ้งเตือนผ่านเบราว์เซอร์ขณะเปิดแอปแล้ว', 'success');
+      } else if (perm === 'denied') {
+        pushToast('เบราว์เซอร์ไม่อนุญาตการแจ้งเตือน กรุณาอนุญาตในการตั้งค่าเว็บไซต์', 'error');
+      }
+    } catch (err) {
+      pushToast(getThaiErrorMessage(err), 'error');
     }
   };
 
@@ -201,13 +224,17 @@ export const SettingsPage: React.FC = () => {
                 : 'ยังไม่ได้ตั้งค่า'}
             </span>
           </span>
-          {notifPerm !== 'granted' && notifPerm !== 'unsupported' && (
+          {notifPerm !== 'unsupported' && (
             <button
               type="button"
               onClick={() => void handleToggleBrowserNotif()}
-              className="px-4 py-2 rounded-lg border border-[#D9CFC2] text-xs font-medium text-[#302820] hover:bg-[#FAF7F2]"
+              className="px-4 py-2 rounded-lg border border-[#D9CFC2] text-xs font-medium text-[#302820] hover:bg-[#FAF7F2] whitespace-nowrap"
             >
-              เปิดการแจ้งเตือนเบราว์เซอร์
+              {notifPerm === 'granted'
+                ? profile?.browserNotifications
+                  ? 'ปิดการแจ้งเตือน'
+                  : 'เปิดการแจ้งเตือน'
+                : 'เปิดการแจ้งเตือนเบราว์เซอร์'}
             </button>
           )}
         </div>

@@ -119,7 +119,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [pendingJoin, setPendingJoinState] = useState<JoinIntent | null>(() => readInitialJoinIntent());
   const [route, setRoute] = useState<MainNavRoute>(() => (readInitialJoinIntent() ? 'join' : 'home'));
   const [activeClassroomId, setActiveClassroomId] = useState<string | null>(null);
-  const [activeClassroomTab, setActiveClassroomTab] = useState<ClassroomTab>('overview');
+  const [activeClassroomTab, setActiveClassroomTab] = useState<ClassroomTab>('sharedTasks');
   const [driveConnected, setDriveConnected] = useState(false);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [focusMuteNotifications, setFocusMuteNotifications] = useState(false);
@@ -286,8 +286,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setRoute(next);
       if (options?.classroomId) setActiveClassroomId(options.classroomId);
       if (options?.tab) setActiveClassroomTab(options.tab);
-      if (next !== 'join' && window.location.pathname === '/join') {
-        window.history.replaceState({}, '', '/');
+      if (next !== 'join') {
+        const params = new URLSearchParams(window.location.search);
+        if (window.location.pathname === '/join' || params.has('class') || params.has('invite') || params.has('code')) {
+          window.history.replaceState({}, '', '/');
+        }
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
@@ -298,7 +301,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setActiveClassroomId(classroomId);
     setActiveClassroomTab(tab);
     setRoute('classroom');
-    if (window.location.pathname === '/join') {
+    const params = new URLSearchParams(window.location.search);
+    if (window.location.pathname === '/join' || params.has('class') || params.has('invite') || params.has('code')) {
       window.history.replaceState({}, '', '/');
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });

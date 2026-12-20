@@ -223,9 +223,25 @@ export async function transferClassroomOwnership(
       role: 'admin',
       updatedAt: serverTimestamp(),
     });
+    batch.update(doc(db, 'users', currentOwnerUid, 'memberships', classroomId), {
+      role: 'admin',
+    });
     await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function syncUserMembershipRole(
+  uid: string,
+  classroomId: string,
+  role: ClassroomRole
+): Promise<boolean> {
+  try {
+    await updateDoc(doc(db, 'users', uid, 'memberships', classroomId), { role });
+    return true;
+  } catch {
+    return false;
   }
 }
 

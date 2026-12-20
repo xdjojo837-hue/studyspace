@@ -281,11 +281,20 @@ export async function extendInvitationExpiry(
   const newExpires = Timestamp.fromDate(new Date(Date.now() + expiresInDays * 86400000));
   const path = `classrooms/${classroomId}/invitations/${invitation.token}`;
   try {
-    await updateDoc(doc(db, 'classrooms', classroomId, 'invitations', invitation.token), {
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'classrooms', classroomId, 'invitations', invitation.token), {
       expiresAt: newExpires,
       status: 'active',
       updatedAt: serverTimestamp(),
     });
+    if (invitation.code) {
+      batch.update(doc(db, 'inviteCodes', invitation.code.toUpperCase()), {
+        expiresAt: newExpires,
+        status: 'active',
+        updatedAt: serverTimestamp(),
+      });
+    }
+    await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
   }

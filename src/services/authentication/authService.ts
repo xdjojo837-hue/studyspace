@@ -1,6 +1,8 @@
 import {
+  browserPopupRedirectResolver,
   createUserWithEmailAndPassword,
   deleteUser,
+  GoogleAuthProvider,
   onAuthStateChanged,
   sendEmailVerification,
   sendPasswordResetEmail,
@@ -179,9 +181,9 @@ export async function updateUserProfileData(
 
 export async function signInWithGoogle(requestDriveScope = false): Promise<{ user: User; profile: UserProfile }> {
   const provider = createGoogleProvider(requestDriveScope);
-  const result = await signInWithPopup(auth, provider);
+  const result = await signInWithPopup(auth, provider, browserPopupRedirectResolver);
   if (requestDriveScope) {
-    const credential = (await import('firebase/auth')).GoogleAuthProvider.credentialFromResult(result);
+    const credential = GoogleAuthProvider.credentialFromResult(result);
     if (credential?.accessToken) {
       cachedDriveAccessToken = credential.accessToken;
       driveTokenExpiresAtMs = Date.now() + 50 * 60 * 1000;
@@ -192,9 +194,8 @@ export async function signInWithGoogle(requestDriveScope = false): Promise<{ use
 }
 
 export async function connectGoogleDriveAccess(): Promise<string> {
-  const { GoogleAuthProvider } = await import('firebase/auth');
   const provider = createGoogleProvider(true);
-  const result = await signInWithPopup(auth, provider);
+  const result = await signInWithPopup(auth, provider, browserPopupRedirectResolver);
   const credential = GoogleAuthProvider.credentialFromResult(result);
   if (!credential?.accessToken) {
     throw new Error('ไม่ได้รับสิทธิ์เข้าถึง Google Drive กรุณาลองอนุญาตใหม่อีกครั้ง');

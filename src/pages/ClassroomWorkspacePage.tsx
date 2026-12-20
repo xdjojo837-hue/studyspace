@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
@@ -33,6 +33,7 @@ import {
   getClassroomById,
   listClassroomMembers,
   removeMemberFromClassroom,
+  syncUserMembershipRole,
   updateMemberRole,
 } from '../services/firestore/classroomService';
 import {
@@ -65,7 +66,7 @@ const TABS: { id: ClassroomTab; label: string }[] = [
 ];
 
 export const ClassroomWorkspacePage: React.FC = () => {
-  const { user, profile, activeClassroomId, activeClassroomTab, navigate, pushToast } = useApp();
+  const { user, profile, memberships, refreshMemberships, activeClassroomId, activeClassroomTab, navigate, pushToast } = useApp();
   const initialTab: ClassroomTab = activeClassroomTab === 'assignments' ? 'sharedTasks' : activeClassroomTab;
   const [tab, setTab] = useState<ClassroomTab>(initialTab);
   const [classroom, setClassroom] = useState<Classroom | null>(null);
@@ -136,6 +137,19 @@ export const ClassroomWorkspacePage: React.FC = () => {
   const role: ClassroomRole = myMember?.role ?? (classroom?.ownerId === user?.uid ? 'owner' : 'member');
   const isOwner = role === 'owner';
   const isStaff = role === 'owner' || role === 'admin' || role === 'teacher';
+
+  const syncedRoleRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!user || !classroom || !myMember) return;
+    const cached = memberships.find((m) => m.classroomId === classroom.id);
+    const key = `${classroom.id}:${myMember.role}`;
+    if (cached && cached.role !== myMember.role && syncedRoleRef.current !== key) {
+      syncedRoleRef.current = key;
+      void syncUserMembershipRole(user.uid, classroom.id, myMember.role).then((ok) => {
+        if (ok) void refreshMemberships();
+      });
+    }
+  }, [user, classroom, myMember, memberships, refreshMemberships]);
 
   const handleAddMaterial = async (e: React.FormEvent) => {
     e.preventDefault();

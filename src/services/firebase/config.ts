@@ -69,11 +69,25 @@ export function getThaiErrorMessage(error: unknown): string {
   if (lower.includes('network') || lower.includes('offline') || lower.includes('unavailable')) {
     return 'ไม่สามารถเชื่อมต่อเครือข่ายได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง';
   }
+  if (
+    lower.includes('missing initial state') ||
+    lower.includes('storage-partitioned') ||
+    lower.includes('auth/web-storage-unsupported') ||
+    lower.includes('disallowed_useragent')
+  ) {
+    return 'เบราว์เซอร์นี้จำกัดการจัดเก็บข้อมูลระหว่างเข้าสู่ระบบด้วย Google กรุณาเปิดลิงก์ใน Safari หรือ Chrome โดยตรง (ไม่ใช่เบราว์เซอร์ในแอป LINE/Facebook) และปิดโหมดส่วนตัว หรือเข้าสู่ระบบด้วยอีเมลและรหัสผ่านแทน';
+  }
   if (lower.includes('auth/popup-closed-by-user')) {
     return 'ยกเลิกการเข้าสู่ระบบด้วย Google แล้ว';
   }
+  if (lower.includes('auth/cancelled-popup-request')) {
+    return 'มีหน้าต่างเข้าสู่ระบบเปิดอยู่แล้ว กรุณารอสักครู่หรือกดเข้าสู่ระบบใหม่อีกครั้ง';
+  }
   if (lower.includes('auth/popup-blocked')) {
-    return 'เบราว์เซอร์บล็อกหน้าต่างป๊อปอัพ กรุณาอนุญาตป๊อปอัพแล้วลองอีกครั้ง';
+    return 'เบราว์เซอร์บล็อกหน้าต่างป๊อปอัพ กรุณาอนุญาตป๊อปอัพสำหรับเว็บไซต์นี้ หรือเปิดใน Safari/Chrome ปกติแล้วลองอีกครั้ง';
+  }
+  if (lower.includes('auth/unauthorized-domain')) {
+    return 'โดเมนนี้ยังไม่ได้รับอนุญาตใน Firebase Authentication (Authorized domains) กรุณาเพิ่มโดเมนในโปรเจกต์ studyspace-aea8a';
   }
   if (lower.includes('auth/invalid-credential') || lower.includes('auth/wrong-password')) {
     return 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
