@@ -14,6 +14,7 @@ import {
 import { formatThaiDate } from '../utils/thaiDate';
 import { ConfirmDialog, PrimaryButton, SecondaryButton } from '../components/ui/Common';
 import { getThaiErrorMessage } from '../services/firebase/config';
+import { LanguageSwitcher } from '../components/ui/LanguageSwitcher';
 
 export const SettingsPage: React.FC = () => {
   const {
@@ -156,7 +157,7 @@ export const SettingsPage: React.FC = () => {
         </div>
         <div className="text-xs text-[#887A6D] space-y-1 pt-1">
           <p>
-            อีเมล (มองเห็นเฉพาะคุณ): <span className="text-[#342A23]">{user?.email}</span>
+            อีเมล (มองเห็นเฉพาะคุณ): <span data-no-translate className="text-[#342A23]">{user?.email}</span>
           </p>
           {profile?.createdAt && (
             <p className="tabular-nums">วันที่เริ่มใช้งาน: {formatThaiDate(profile.createdAt)}</p>
@@ -168,6 +169,9 @@ export const SettingsPage: React.FC = () => {
           </PrimaryButton>
         </div>
       </form>
+
+      {/* Language & Region Settings */}
+      <LanguageSwitcher variant="panel" />
 
       {/* Google Drive Connection */}
       <section className="cafe-card p-6 space-y-4">

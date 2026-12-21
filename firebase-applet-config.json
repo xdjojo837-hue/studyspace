@@ -3,6 +3,7 @@
   "appId": "1:419194207601:web:b2e97db4eae10397f7cad0",
   "apiKey": "AIzaSyB1MdF1HihsL2Majg91b4fv4KjwgdRhMis",
   "authDomain": "studyspace-aea8a.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-studyspace-0d2335c2-8fad-4613-b03b-fff884123248",
   "storageBucket": "studyspace-aea8a.firebasestorage.app",
   "messagingSenderId": "419194207601",
   "measurementId": "",

@@ -9,6 +9,7 @@ import {
 import { getThaiErrorMessage } from '../../services/firebase/config';
 import { useApp } from '../../contexts/AppContext';
 import { SafeImage } from '../ui/Common';
+import { LanguageSwitcher } from '../ui/LanguageSwitcher';
 
 type AuthMode = 'login' | 'register' | 'forgot';
 
@@ -133,8 +134,9 @@ export const AuthScreen: React.FC = () => {
             StudySpace
           </span>
         </div>
-        <div className="flex items-center gap-5 text-sm text-[#887A6D]">
-          <span className="hidden sm:inline">มุมวางแผนการบ้านและเวลาเรียนส่วนตัว</span>
+        <div className="flex items-center gap-3 sm:gap-4 text-sm text-[#887A6D]">
+          <span className="hidden md:inline">มุมวางแผนการบ้านและเวลาเรียนส่วนตัว</span>
+          <LanguageSwitcher variant="compact" align="right" />
           <button
             type="button"
             onClick={() => setMode(mode === 'register' ? 'login' : 'register')}

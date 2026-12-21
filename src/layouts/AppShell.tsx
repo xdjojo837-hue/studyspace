@@ -27,6 +27,7 @@ import { useApp } from '../contexts/AppContext';
 import { resendVerificationEmail } from '../services/authentication/authService';
 import { formatThaiDateTime } from '../utils/thaiDate';
 import { getThaiErrorMessage } from '../services/firebase/config';
+import { LanguageSwitcher } from '../components/ui/LanguageSwitcher';
 
 const NAV_ITEMS: {
   id: MainNavRoute;
@@ -215,7 +216,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             )}
             {!collapsed && (
               <div className="min-w-0">
-                <p className="text-sm font-medium text-[#342A23] truncate">
+                <p data-no-translate className="text-sm font-medium text-[#342A23] truncate">
                   {profile?.displayName || user?.displayName || 'ผู้ใช้งาน'}
                 </p>
                 <p className="text-xs text-[#887A6D] truncate">สมุดวางแผนการเรียนส่วนตัว</p>
@@ -244,6 +245,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           </div>
 
           <div className="flex items-center gap-2 shrink-0 relative">
+            <LanguageSwitcher variant="compact" align="right" />
             <button
               type="button"
               onClick={() => setQuickAddOpen(true)}
@@ -350,7 +352,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             <div className="flex items-start gap-2.5 text-sm text-[#765629]">
               <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
               <p className="leading-snug">
-                กรุณายืนยันอีเมล <span className="font-semibold">{user.email}</span>{' '}
+                กรุณายืนยันอีเมล <span data-no-translate className="font-semibold">{user.email}</span>{' '}
                 ก่อนสร้างหรือเข้าร่วมกลุ่มแชร์งานกับเพื่อน เพื่อความปลอดภัยของบัญชี
               </p>
             </div>

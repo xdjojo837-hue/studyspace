@@ -1,6 +1,7 @@
 import React from 'react';
 import { BookOpen, Loader2 } from 'lucide-react';
 import { AppProvider, useApp } from './contexts/AppContext';
+import { LanguageProvider } from './i18n/LanguageContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AuthScreen } from './components/auth/AuthScreen';
 import { AppShell } from './layouts/AppShell';
@@ -82,10 +83,12 @@ const StudySpaceRouter: React.FC = () => {
 export default function App() {
   return (
     <ErrorBoundary>
-      <AppProvider>
-        <StudySpaceRouter />
-        <ToastContainer />
-      </AppProvider>
+      <LanguageProvider>
+        <AppProvider>
+          <StudySpaceRouter />
+          <ToastContainer />
+        </AppProvider>
+      </LanguageProvider>
     </ErrorBoundary>
   );
 }

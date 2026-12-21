@@ -3,7 +3,7 @@ import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../../../firebase-applet-config.json';
 
-const PROVISIONED_DATABASE_ID = 'ai-studio-fd478c76-780d-4d8c-b93b-d559aa21e7c2';
+const PROVISIONED_DATABASE_ID = 'ai-studio-studyspace-0d2335c2-8fad-4613-b03b-fff884123248';
 const rawConfig = firebaseConfig as typeof firebaseConfig & { firestoreDatabaseId?: string };
 const configuredDatabaseId =
   typeof rawConfig.firestoreDatabaseId === 'string' && rawConfig.firestoreDatabaseId.trim().length > 0
